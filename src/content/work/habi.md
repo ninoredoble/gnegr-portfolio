@@ -16,10 +16,12 @@ cover:
 thumb: ../../assets/work/habi/opening.jpg
 shots:
   - src: ../../assets/work/habi/compare.jpg
+    after: 2
     alt: "The page about the Yakan seputangan. The cloth as drawn sits beside the museum's photo of a real headcloth, with the same squares in the same colour order."
     caption: The Yakan headcloth as drawn, beside the real one in the Cleveland Museum of Art.
     wide: true
   - src: ../../assets/work/habi/loom.jpg
+    after: 3
     alt: "A red, orange and green hablon plaid, half woven. Below the last row the lengthwise threads are still bare. A panel shows four pedals."
     caption: Weaving hablon by hand. The yellow pedal comes next.
     wide: true

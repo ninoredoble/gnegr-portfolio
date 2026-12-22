@@ -1,0 +1,246 @@
+---
+// A pop-up book spread. The back page stands up, the floor lies in front of it, and each
+// project's own artwork stands on it as paper cut-outs. The spread is open in the HTML, so it
+// works without JavaScript. With it, src/scripts/popups.ts folds spreads that are still below
+// the screen, opens each one once as it arrives, tilts it, and works the paper pull-tab.
+import { sceneFor } from './scenes';
+
+interface Props {
+  id: string;
+  /** Where a click on the scene goes. The scene is a picture; the text beside it holds the real link. */
+  href?: string;
+  /** Loads the pictures straight away, for a scene on the first screen. */
+  eager?: boolean;
+  class?: string;
+}
+const { id, href, eager = false, class: cls } = Astro.props;
+const scene = sceneFor(id)!;
+const { Art, back = 44, floor = 32, pull, steps = 2 } = scene;
+---
+
+<div class:list={['popup', `popup-${id}`, cls]} data-popup data-step="0" data-steps={steps} style={`--bh:${back};--fd:${floor}`}>
+  <div class="view" aria-hidden="true">
+    <div class="book">
+      <Art {eager} />
+    </div>
+  </div>
+  {href && <a class="hit" href={href} tabindex="-1" aria-hidden="true" />}
+  {
+    pull && (
+      <button class="pull" type="button" data-pull={pull.join('|')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{pull[0]}</span>
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import '../scripts/popups';
+</script>
+
+<style is:global>
+  .popup {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+  }
+  /* The stage's height: the back page, the floor seen from above, and headroom. */
+  .popup .view {
+    position: relative;
+    height: calc((var(--bh) * 1.03 + var(--fd) * 0.54 + 7) * 1cqw);
+    perspective: 175cqw;
+    perspective-origin: 50% 46%;
+  }
+  .popup .book {
+    position: absolute;
+    left: 10cqw;
+    top: 6cqw;
+    width: 80cqw;
+    height: calc(var(--bh) * 1cqw);
+    transform-style: preserve-3d;
+    transform-origin: 50% 100%;
+    transform: rotateX(-15deg);
+  }
+  .popup .back,
+  .popup .floor {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    border: 1cqw solid var(--paper);
+    border-radius: 0.8cqw;
+  }
+  .popup .back {
+    inset: 0;
+    border-bottom-width: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    overflow: hidden;
+    transform-origin: 50% 100%;
+    box-shadow: 0.6cqw 0.2cqw 1.6cqw rgb(62 44 32 / 0.22);
+  }
+  :where(.popup .back > *),
+  :where(.popup .back picture > img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+  .popup .floor {
+    top: 100%;
+    height: calc(var(--fd) * 1cqw);
+    border-top-width: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    transform-origin: 50% 0;
+    transform: rotateX(90deg);
+    transform-style: preserve-3d;
+    box-shadow: 1.6cqw 2.2cqw 3.4cqw rgb(48 50 30 / 0.42);
+  }
+  /* The back page's shadow on the floor, and the card's own thickness at the front edge. */
+  .popup .floor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(40 26 18 / 0.34), rgb(40 26 18 / 0) 46%);
+  }
+  .popup .floor::after {
+    content: '';
+    position: absolute;
+    left: -1cqw;
+    right: -1cqw;
+    bottom: -1cqw;
+    height: 1.3cqw;
+    background: #dcc9ae;
+    transform-origin: 50% 100%;
+    transform: translateY(0) rotateX(90deg);
+  }
+  .popup .cut {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    bottom: 0;
+    width: calc(var(--w) * 1cqw);
+    margin-left: calc(var(--w) * -0.5cqw);
+    transform-style: preserve-3d;
+    transform: translate3d(0, calc(var(--up, 0) * -1cqw), calc(var(--z) * 1cqw));
+  }
+  .popup .p {
+    position: relative;
+    margin-bottom: calc(var(--sink, 0) * -1cqw);
+    transform-origin: 50% 100%;
+  }
+  .popup .p > picture > img,
+  .popup .p > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Where a piece meets the floor. */
+  .popup .sh {
+    position: absolute;
+    left: 6%;
+    top: 100%;
+    width: 100%;
+    height: calc(var(--w) * 0.22cqw);
+    transform-origin: 50% 0;
+    transform: rotateX(90deg);
+    background: radial-gradient(ellipse 50% 100% at 46% 0, rgb(34 22 14 / 0.5), rgb(34 22 14 / 0) 72%);
+  }
+  .popup .hit {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The paper pull-tab, sticking out from under the front edge. */
+  .popup .pull {
+    position: absolute;
+    right: 9%;
+    bottom: 0;
+    z-index: 2;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 20px 0 14px;
+    border: 0;
+    border-radius: 3px 23px 23px 3px;
+    background: var(--paper);
+    color: var(--rosewood);
+    font: 700 16px/1 var(--font-body);
+    cursor: pointer;
+    box-shadow:
+      0 2px 3px rgb(62 44 32 / 0.26),
+      0 8px 16px rgb(62 44 32 / 0.24);
+    transition:
+      transform 0.45s var(--ease-out),
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .js .popup .pull {
+    display: inline-flex;
+  }
+  .popup .pull svg {
+    transition: transform 0.45s var(--ease-out);
+  }
+  .popup .pull:hover {
+    transform: translateX(6px);
+    background: var(--rosewood);
+    color: var(--paper);
+  }
+  .popup .pull:active {
+    transform: translateX(14px);
+  }
+  .popup:not([data-step='0']) .pull {
+    transform: translateX(12px);
+  }
+  .popup:not([data-step='0']):not(.steps) .pull svg {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 600px) {
+    .popup {
+      padding-bottom: 24px;
+    }
+  }
+
+  /* Folded and unfolding. .shut is only ever added by the script, to spreads below the screen. */
+  .popup .back,
+  .popup .cut .p {
+    transition: transform 1.05s linear(0, 0.013 2%, 0.1 7%, 0.62 24%, 0.86 34%, 1.002 46%, 1.034 54%, 1.03 62%, 0.998 80%, 0.996 88%, 1);
+  }
+  .popup .cut .p,
+  .popup .cut .sh {
+    transition-delay: calc(0.12s + var(--i) * 0.06s);
+  }
+  .popup .cut .sh {
+    transition: opacity 0.6s ease calc(0.3s + var(--i) * 0.06s);
+  }
+  .popup.shut .back {
+    transform: rotateX(-86deg);
+  }
+  .popup.shut .cut .p {
+    transform: rotateX(-82deg);
+    opacity: 0;
+  }
+  .popup.shut .cut .sh {
+    opacity: 0;
+  }
+  .popup.shut .pull {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .popup *,
+    .popup *::before {
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
+      animation-duration: 0.01s !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>

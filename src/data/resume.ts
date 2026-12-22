@@ -1,9 +1,10 @@
 // The one source for the resume: /resume/ renders it, and printing that page gives the PDF.
 // Rules (GLOSSARY.md, docs/adr/0001 & 0002): plain English, zero jargon stuffing, no weak
-// studies, no raw commit counts. Experience = real organizations; Projects = Brownout (the one flagship study, ADR 0003) and this site.
+// studies, no raw counts unless they back an outcome. Experience = real organizations;
+// Projects = Tao Po (a live demo, not a service with customers) and Brownout.
 // Backend work is described by what was built (PostgreSQL, TypeScript functions); the Supabase
-// platform is named once, under Skills > Cloud & Tools. Kivora counts are Niño's own migrations and
-// functions (first commit), not the repo totals.
+// platform is named once, under Skills > Cloud & Tools. The 7,500+ tests are a count of test
+// cases across Kivora's four repositories (about 8,000 on 2026-12-23), so that line must not say who wrote them.
 
 export interface ContactLink {
   label: string;
@@ -68,13 +69,12 @@ export const RESUME = {
       stack: 'Flutter, PostgreSQL, TypeScript, Deno, Cloudflare',
       link: '/work/kivora/',
       bullets: [
-        'Built Kivora with my co-founder: a Flutter app for restaurant staff, live on the App Store, and a web menu guests open from an NFC table tag.',
-        'Wrote 40+ SQL migrations for its multi-tenant PostgreSQL database, using row-level security so each restaurant only sees its own data.',
-        'Wrote 35+ serverless TypeScript functions, including staff invites, account deletion and direct photo uploads to Cloudflare R2.',
-        'Built Apple and Google Wallet stamp cards: staff scan a signed code, the server checks the rules, and the guest’s card updates.',
-        'Added multi-branch support: each branch has its own prices, opening hours, sold-out items and team, all under one shared menu.',
-        'Made the editor preview and the live page share one renderer, with brand colours adjusted automatically to stay readable (WCAG AA).',
-        'Backed by 9,000+ automated tests across 4 repositories; every change must pass its checks before it merges.',
+        'Designed and built Kivora with my co-founder: a Flutter app where restaurant staff run their menu, live on the App Store, and a web menu guests open by tapping an NFC tag on their table.',
+        'Built stamp cards for Apple and Google Wallet: staff scan a signed code, the server checks the rules, and the guest’s card updates.',
+        'Added multi-branch support: branches share one menu, and each keeps its own prices, opening hours, sold-out items and team.',
+        'Made the editor preview and the live menu run on the same code, so owners see exactly what guests get. Brand colours adjust automatically so text stays readable (WCAG AA).',
+        'Wrote PostgreSQL migrations with row-level security, so the database itself keeps each restaurant’s data separate, and TypeScript functions for staff invites, account deletion and photo uploads.',
+        'Every change must pass its checks before it merges, backed by 7,500+ automated tests across four repositories.',
       ],
     },
     {
@@ -85,17 +85,34 @@ export const RESUME = {
       stack: 'Python, FastAPI, SQLAlchemy, PostgreSQL, React, pandas, Docker, Nginx',
       link: '/work/cepalco/',
       bullets: [
-        'Co-built the utility’s production ticketing system (team project): customers report outages online; staff route and track them.',
-        'Wrote the rule-based ticket router: it handles Cebuano spellings (kuryente/koryente), shows the matched words, and lets staff override it.',
-        'Moved ticket filtering from the browser (1,000 records per load) to PostgreSQL, with cursor pagination and 8 new indexes.',
-        'Fixed urgent alert emails that never sent, outage tickets going to the wrong team, and a login that let in unapproved users.',
+        'Co-built the utility’s production ticketing system with a team: customers report outages online; staff route and track them.',
+        'Fixed urgent alert emails that never sent, outage tickets that went to the wrong team, and a login that let in unapproved users.',
+        'Wrote ticket-routing rules that handle Cebuano spellings (kuryente/koryente), show the matched words and let staff override them.',
+        'Moved ticket filtering from the browser, which loaded 1,000 records each time, to PostgreSQL, with cursor pagination and 8 indexes.',
         'Built FuelTrack, a dashboard that turns Excel fuel records into spend by department and exports the utility’s official monthly report.',
       ],
     },
   ] satisfies Role[],
   projects: [
     {
+      title: 'Tao Po, a webhook delivery service',
+      period: '2026',
+      metaLinks: [
+        { label: 'ninoredoble.github.io/tao-po', href: 'https://ninoredoble.github.io/tao-po/' },
+        { label: 'github.com/ninoredoble/tao-po', href: 'https://github.com/ninoredoble/tao-po' },
+      ],
+      stack: 'Go, PostgreSQL, TypeScript, Three.js, Docker',
+      link: '/work/tao-po/',
+      bullets: [
+        'Designed and built a service that passes messages between apps. If the receiving app is down, it holds them and keeps trying, in order. In the live demo you can close a shop, send it orders and watch them arrive when it reopens.',
+        'Built its queue in PostgreSQL (SKIP LOCKED, leases). After a crash, a message is resent with the same ID, so repeats can be skipped.',
+        'Wrote a crash test, run on every push: it kills the server about 12 times, then checks that every accepted message arrived in order.',
+        'Signed every delivery (Standard Webhooks) and blocked private addresses at connect time, so it can’t reach an internal network.',
+      ],
+    },
+    {
       title: 'Brownout, a browser game about power grids',
+      period: '2026',
       metaLinks: [
         { label: 'ninoredoble.github.io/brownout', href: 'https://ninoredoble.github.io/brownout/' },
         { label: 'github.com/ninoredoble/brownout', href: 'https://github.com/ninoredoble/brownout' },
@@ -103,30 +120,16 @@ export const RESUME = {
       stack: 'TypeScript, Three.js, Web Audio, Vite',
       link: '/work/brownout/',
       bullets: [
-        'Designed and built a 3D game where you keep a city lit: overloaded lines burn out and push their load onto the next one.',
-        'Wrote the power-flow solver behind it, with tests proving the evening has exactly one perfect move.',
-        'Made it work by touch, mouse and keyboard on ten screen sizes, in about 175 KB of compressed JavaScript.',
-      ],
-    },
-    {
-      title: 'Personal Portfolio & Resume Platform',
-      metaLinks: [
-        { label: 'ninoredoble.is-a.dev', href: 'https://ninoredoble.is-a.dev/' },
-        { label: 'github.com/ninoredoble/gnegr-portfolio', href: 'https://github.com/ninoredoble/gnegr-portfolio' },
-      ],
-      stack: 'Astro, React, TypeScript, GitHub Actions',
-      link: '/work/portfolio/',
-      bullets: [
-        'Designed and built this site. One TypeScript file generates the resume page, the PDF and the preview image, so they always match.',
-        'Added a CI check that blocks deploys while any claim is marked unverified, and cut image weight by 66% by serving AVIF instead of JPG.',
+        'Designed and built a 3D game where you keep a city lit: overloaded power lines burn out and push their load onto the next one.',
+        'Wrote the power-flow solver behind it, with a test confirming that only one of its 13 lines can be cut to keep every home lit.',
       ],
     },
   ] as Project[],
   skills: [
-    { group: 'Languages', items: 'TypeScript, JavaScript, Dart, Python, SQL' },
-    { group: 'Frontend & Mobile', items: 'Flutter, React, React Native (Expo), Next.js, Astro, Three.js, Tailwind CSS' },
-    { group: 'Backend & Data', items: 'PostgreSQL (schema design, row-level security, indexing, migrations), REST APIs, FastAPI, SQLAlchemy, Deno, pandas' },
-    { group: 'Cloud & Tools', items: 'Docker, Nginx, Cloudflare (Pages, R2), Supabase, GitHub Actions' },
+    { group: 'Languages', items: 'TypeScript, JavaScript, Python, Go, Dart, SQL' },
+    { group: 'Frontend & Mobile', items: 'Flutter, React, React Native, Next.js, Astro, Three.js, Tailwind CSS' },
+    { group: 'Backend & Data', items: 'PostgreSQL, FastAPI, SQLAlchemy, Deno, REST APIs, webhooks, pandas' },
+    { group: 'Cloud & Tools', items: 'Docker, Nginx, Cloudflare, Supabase, GitHub Actions' },
     { group: 'Design', items: 'Figma, design systems, design tokens, accessibility (WCAG AA)' },
     { group: 'Practices', items: 'written specs, automated testing, code review, AI-assisted development' },
   ] satisfies SkillGroup[],
@@ -135,11 +138,11 @@ export const RESUME = {
       title: 'BS Information Technology, Magna Cum Laude',
       org: 'University of Science and Technology of Southern Philippines',
       period: '2022 – 2026',
-      notes: 'Dean’s Lister (2022 – 2026) · CCNA: Enterprise Networking, Security, and Automation (2024)',
+      notes: 'Dean’s Lister (2022 – 2026) · Cisco Networking Academy, CCNA: Enterprise Networking, Security, and Automation (2024)',
       capstone: {
-        before: 'Capstone: led a five-person team building ',
+        before: 'Capstone: led a team of five and designed ',
         name: 'BuyNaBay',
-        after: ', a campus marketplace app. It scored 87.45 on the System Usability Scale with 60 testers.',
+        after: ', a campus marketplace app. It scored 87.45/100 on the System Usability Scale (60 testers).',
         href: 'https://ninoredoble.is-a.dev/work/buynabay/',
       },
     },

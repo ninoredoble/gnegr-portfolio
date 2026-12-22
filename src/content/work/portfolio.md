@@ -11,7 +11,7 @@ live: https://ninoredoble.is-a.dev/
 repo: https://github.com/ninoredoble/gnegr-portfolio
 cover:
   src: ../../assets/work/portfolio/thumb.jpg
-  alt: "Niño Redoble over the paper-cut Mindanao landscape hero with river, palms, vinta and Philippine eagle."
+  alt: "Niño Redoble over the paper-cut Mindanao landscape hero with river, palms, vinta, bamboo arch and Philippine eagle."
 thumb: ../../assets/work/portfolio/thumb.jpg
 ---
 
@@ -25,12 +25,14 @@ Most portfolios rot because the resume PDF is a separate file, claims drift away
 
 **A fact gate in CI.** Before deploying, `scripts/check-confirm.mjs` scans every content file and refuses to build if an unverified double-bracket `confirm` marker is still present. Every claim maps back to a source repo or document.
 
-**Lighter images by default.** Astro converts uploaded assets at build time into AVIF, WebP and fallback JPG. Across the 22 matched image sets in the build, AVIF totals 1.24 MB versus 3.63 MB for JPG (66% smaller).
+**Lighter images by default.** Astro converts uploaded assets at build time into AVIF, WebP and fallback JPG. Across the 34 pictures in the build with a JPG fallback, AVIF totals 3.66 MB versus 10.39 MB for JPG, every size counted (65% smaller).
 
-**Custom Mindanao scene without blocking the page.** The home hero adapts the MIT-licensed Kirigami template with Philippine eagle, coconut palm and vinta layers, unfolds on load, and folds back on scroll instead of hijacking the wheel.
+**Custom Mindanao scene without blocking the page.** The home hero adapts the MIT-licensed Kirigami template with a Philippine eagle, coconut palms, a vinta and a bamboo arko. It fades in once it is fully drawn, and the page scrolls normally instead of hijacking the wheel.
+
+**One landscape all the way down.** A script cuts the hero's own pieces into the river, hills and fields below it and on the other pages, so they share its shapes and colours. They ship as plain SVG images, and anything that moves stops when it is off the screen.
 
 ## What I'd improve next
 
-The home page still ships React, Motion and GSAP for two small interactive pieces (`PaperNotes` and `ScrollReveal`). Replacing them with lighter vanilla CSS or IntersectionObserver code would trim most of that client JavaScript.
+Every page still ships React and Motion for the dock, and the home page uses them for the paper notes too. Replacing those two pieces with plain CSS and a little JavaScript would remove most of the client JavaScript outside the hero.
 
 [How I ship →](/work/how-i-ship/)

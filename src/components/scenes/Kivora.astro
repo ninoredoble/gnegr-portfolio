@@ -1,0 +1,108 @@
+---
+// A café table: dishes, the page guests see, and the staff app. All of it is cut from Kivora's
+// own App Store pictures and cover. The tab does what the app does: marks a dish sold out.
+import { Picture } from 'astro:assets';
+import Cut from './Cut.astro';
+import logo from '../../assets/scenes/kivora/logo.webp';
+import guest from '../../assets/scenes/kivora/guest.webp';
+import edit from '../../assets/scenes/kivora/edit.webp';
+import today from '../../assets/scenes/kivora/today.webp';
+import toast from '../../assets/scenes/kivora/toast.webp';
+import sandwich from '../../assets/scenes/kivora/sandwich.webp';
+import french from '../../assets/scenes/kivora/french.webp';
+import roll from '../../assets/scenes/kivora/roll.webp';
+import americano from '../../assets/scenes/kivora/americano.webp';
+import americanoOut from '../../assets/scenes/kivora/americano-out.webp';
+const { eager } = Astro.props;
+---
+
+<div class="back">
+  <svg viewBox="0 0 800 440" preserveAspectRatio="none">
+    <path d="M0 0H800V52C690 26 590 80 420 58 280 40 150 84 0 50Z" fill="#1a3021"></path>
+    <path d="M0 262C120 236 240 290 400 266 560 242 680 292 800 258V440H0Z" fill="#0f2016" opacity=".2" transform="translate(0 -7)"></path>
+    <path d="M0 262C120 236 240 290 400 266 560 242 680 292 800 258V440H0Z" fill="#1a3021"></path>
+  </svg>
+  <div class="k-logo"><Picture src={logo} alt="" widths={[480, 960]} sizes="300px" formats={['avif', 'webp']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} /></div>
+</div>
+<div class="floor"></div>
+<Cut src={roll} x={9} w={15} z={6} i={1} {eager} />
+<Cut src={french} x={42} w={17} z={8} i={1} {eager} />
+<Cut src={sandwich} x={25} w={18} z={11} i={2} {eager} />
+<Cut src={edit} x={61} w={22} z={7} i={2} class="k-edit" {eager} />
+<Cut src={today} x={61} w={22} z={7} i={2} class="k-today" />
+<Cut src={toast} x={9} w={18} z={20} i={3} {eager} />
+<Cut src={guest} x={86} w={22.5} z={16} i={4} {eager} />
+<Cut src={americano} x={38} w={19} z={23} i={5} class="k-cup" {eager}>
+  <div class="k-out"><Picture src={americanoOut} alt="" widths={[195, 390]} sizes="150px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" /></div>
+  <span class="k-tag">SOLD OUT</span>
+</Cut>
+
+<style is:global>
+  .popup-kivora .back {
+    background: #faf6eb;
+  }
+  .popup-kivora .floor {
+    background: repeating-linear-gradient(#c79d74 0 12.2%, #a47a54 12.2% 12.6%, #bd9269 12.6% 24.8%, #a47a54 24.8% 25.2%);
+  }
+  .popup-kivora .k-logo {
+    position: absolute;
+    inset: 20% auto auto 5%;
+    width: 42%;
+  }
+  .popup-kivora .k-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .popup-kivora .k-out {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .popup-kivora .k-out img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .popup-kivora .k-tag {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    padding: 0.7cqw 1.3cqw 0.4cqw;
+    background: var(--rosewood);
+    color: var(--paper);
+    font: 400 3cqw/1 var(--font-display);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: 0.2cqw 0.4cqw 0.8cqw rgb(20 10 6 / 0.45);
+    transform: translate(-50%, -60%) rotate(-24deg) scale(1.7);
+    opacity: 0;
+    transition:
+      transform 0.35s var(--ease-out),
+      opacity 0.12s;
+  }
+  .popup-kivora[data-step='1'] .k-out,
+  .popup-kivora[data-step='1'] .k-tag {
+    opacity: 1;
+  }
+  .popup-kivora[data-step='1'] .k-tag {
+    transform: translate(-50%, -50%) rotate(-7deg);
+    transition-delay: 0.42s;
+  }
+  .popup-kivora .k-edit .p,
+  .popup-kivora .k-today .p {
+    transition:
+      transform 0.7s var(--ease-out),
+      opacity 0.2s;
+  }
+  .popup-kivora[data-step='0'] .k-today .p,
+  .popup-kivora[data-step='1'] .k-edit .p {
+    transform: rotateX(-84deg);
+    opacity: 0;
+  }
+  .popup-kivora[data-step='0'] .k-today .sh,
+  .popup-kivora[data-step='1'] .k-edit .sh {
+    opacity: 0;
+  }
+</style>

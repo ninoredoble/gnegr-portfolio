@@ -2,12 +2,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import KirigamiHero from '../components/KirigamiHero.astro';
-import WorkList from '../components/WorkList.astro';
+import WorkTrail from '../components/WorkTrail.astro';
+import LabRow from '../components/LabRow.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import WeaveBand from '../components/WeaveBand.astro';
-import SeaBand from '../components/SeaBand.astro';
 import { NAV } from '../data/nav';
-import ScrollReveal from '../components/react/ScrollReveal';
 import PaperNotes from '../components/react/PaperNotes';
 
 const all = (await getCollection('work')).filter((w) => w.data.kind !== 'process' && (w.data.featured || w.data.kind !== 'product'));
@@ -23,8 +22,14 @@ const featured = all
 
   <div class="page" id="main" tabindex="-1">
     <section class="wrap intro" id="about">
-      <ScrollReveal client:idle className="display" text="I DESIGN AND BUILD WEB AND MOBILE APPS" accent="FOR BUSINESSES." />
-      <div class="reveal" style="--d:.1s">
+      <h2 class="display">
+        I DESIGN AND BUILD WEB AND MOBILE APPS
+        <span class="for">
+          FOR BUSINESSES.
+          <svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 24C120 14 240 30 352 20S540 16 592 22" pathLength="1"></path></svg>
+        </span>
+      </h2>
+      <div>
         <p>
           I can take a project from the first sketch to the version your customers use. When something's new to me, I
           work it out. I treat every project like it matters, because someone trusted me with it.
@@ -43,9 +48,8 @@ const featured = all
       <PaperNotes client:visible />
     </section>
 
-    <SeaBand />
-
-    <WorkList items={featured} total={all.length} />
+    <WorkTrail items={featured} total={all.length} />
+    <LabRow />
 
     <SiteFooter />
   </div>
@@ -68,13 +72,47 @@ const featured = all
     gap: clamp(24px, 5vw, 72px);
     align-items: end;
   }
-  .intro :global(h2) {
+  .intro h2 {
     font-size: clamp(48px, 7.6vw, 118px);
     line-height: 0.88;
   }
-  .intro :global(.sr-piece) {
-    /* matches the server-rendered heading exactly, so hydrating never moves a word */
-    display: inline;
+  .for {
+    position: relative;
+    display: block;
+    width: fit-content;
+    isolation: isolate;
+    color: var(--river-ink);
+  }
+  /* A marker stroke under the last two words. It draws itself in as the heading arrives. */
+  .for svg {
+    position: absolute;
+    z-index: -1;
+    left: -1.5%;
+    bottom: -0.04em;
+    width: 103%;
+    height: 0.24em;
+    overflow: visible;
+  }
+  .for path {
+    fill: none;
+    stroke: var(--sun-light);
+    stroke-width: 24;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .for path {
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 34%;
+      }
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
   }
   .intro p {
     font-size: clamp(18px, 1.6vw, 21px);

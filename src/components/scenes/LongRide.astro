@@ -1,0 +1,81 @@
+---
+// The rider on the Sayre Highway. The road on the floor carries on into the road on the page
+// behind it, and the tab sends the rider up it.
+import { Picture } from 'astro:assets';
+import Cut from './Cut.astro';
+import back from '../../assets/scenes/ride/back.webp';
+import rider from '../../assets/scenes/ride/rider.webp';
+import sign from '../../assets/scenes/ride/sign.webp';
+const { eager } = Astro.props;
+---
+
+<div class="back">
+  <Picture src={back} alt="" widths={[750, 1500]} sizes="(max-width: 820px) 80vw, 560px" formats={['avif', 'webp']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} />
+</div>
+<div class="floor">
+  <svg viewBox="0 0 800 340" preserveAspectRatio="none" class="r-road" set:html={`
+    <rect width="800" height="340" fill="#115a3c"/>
+    <path d="M0 60L150 0H0ZM0 230L110 120 0 160ZM700 30L800 0V90ZM760 180L800 150V240Z" fill="#1b6f4a"/>
+    <path d="M268 0H626L880 340H40Z" fill="#cda52c"/>
+    <path d="M356 0H574L716 340H214Z" fill="#fff"/><path d="M362 0H567L704 340H226Z" fill="#2c4a40"/>
+    <path d="M392 0H416L330 340H280ZM498 0H528L640 340H572Z" fill="#243d35"/>
+    <path d="M462 14H472L473 70H458ZM457 118H474L475 190H453ZM452 244H476L478 340H447Z" fill="#fff"/>`} />
+</div>
+<div class="cut r-sign" style="--x:83;--w:28;--z:9;--i:2">
+  <div class="p">
+    <svg class="r-posts" viewBox="0 0 280 120" set:html={`<g fill="#fdf6eb"><rect x="48" y="0" width="22" height="120"/><rect x="210" y="0" width="22" height="120"/></g><g fill="#8b979b"><rect x="53" y="0" width="12" height="120"/><rect x="215" y="0" width="12" height="120"/></g>`} />
+    <Picture src={sign} alt="" widths={[402, 804]} sizes="(max-width: 820px) 28vw, 200px" formats={['avif', 'webp']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} />
+  </div>
+  <i class="sh"></i>
+</div>
+<Cut src={rider} x={41} w={30} z={19} i={4} class="r-rider" {eager} />
+
+<style is:global>
+  .popup-the-long-ride .back {
+    background: #ffcf2f;
+  }
+  .popup-the-long-ride .floor {
+    background: #115a3c;
+  }
+  .popup-the-long-ride .r-road {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .popup-the-long-ride .r-sign .p {
+    padding-bottom: 8cqw;
+    margin: 0;
+  }
+  .popup-the-long-ride .r-sign .r-posts {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+  }
+  .popup-the-long-ride .r-sign picture {
+    position: relative;
+  }
+  .popup-the-long-ride .r-rider {
+    transform-origin: 50% 100%;
+    transition: transform 2s cubic-bezier(0.45, 0.05, 0.35, 1);
+  }
+  .popup-the-long-ride[data-step='1'] .r-rider {
+    transform: translate3d(9.6cqw, -14.4cqw, 1.2cqw) scale(0.13);
+  }
+  .popup-the-long-ride[data-step='1'] .r-rider .sh {
+    opacity: 0;
+    transition: opacity 0.6s 0.6s;
+  }
+  /* Engine on: a small shake while it moves. */
+  .popup-the-long-ride .r-rider .p > picture > img {
+    transform-origin: 50% 100%;
+  }
+  .popup-the-long-ride[data-step='1'] .r-rider .p > picture > img {
+    animation: r-shake 0.14s linear 14 alternate;
+  }
+  @keyframes r-shake {
+    to {
+      transform: translateY(-0.35cqw) rotate(0.5deg);
+    }
+  }
+</style>

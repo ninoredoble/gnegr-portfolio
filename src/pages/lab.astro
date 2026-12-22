@@ -1,63 +1,79 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import WeaveBand from '../components/WeaveBand.astro';
+import Hillside from '../components/Hillside.astro';
+import PopUp from '../components/PopUp.astro';
+import Bend from '../components/Bend.astro';
 
-const lab = (await getCollection('work'))
-  .filter((w) => !w.data.featured && ['study', 'systems'].includes(w.data.kind))
-  .sort((a, b) => Number(b.data.page) - Number(a.data.page) || Number(!!b.data.live) - Number(!!a.data.live) || a.data.title.localeCompare(b.data.title));
-const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await render(w)).Content })));
+const work = await getCollection('work');
+const get = (id: string) => work.find((w) => w.id === id)!;
+// Down the hill in this order: one big, then in pairs. Each group stands on its own field.
+const FIELDS = [
+  { ground: '#dedeb8', ids: ['tao-po'], after: 'rain' },
+  { ground: '#d3d9b2', ids: ['tugnaw', 'sampay'], after: 'laundry' },
+  { ground: '#c7cea7', ids: ['the-long-ride', 'habi'], after: 'nap' },
+  { ground: '#d5dab4', ids: ['cagayan-basin-corridor', 'brownout'] },
+] as const;
 ---
 
 <Base title="Lab · Niño Redoble" description="Smaller studies: interactive pages built to understand something, each labelled for what it is and isn't.">
   <SiteHeader />
   <main id="main">
-    <header class="wrap head">
-      <h1 class="display reveal">THE LAB</h1>
-      <p class="lede reveal" style="--d:.08s">
+    <header class="head">
+      <h1 class="display">THE LAB</h1>
+      <p class="lede">
         Smaller studies. Each one is an interactive page I built to understand something, and each says plainly what's real
         and what's sample data.
       </p>
     </header>
-    <WeaveBand height={20} />
-    <ol class="wrap list">
+    <Hillside />
+    <div class="fields">
       {
-        rendered.map(({ w, Content }, i) => (
-          <li class="item reveal" style={`--d:${(i * 0.05).toFixed(2)}s; --tilt:${i % 2 ? 1.2 : -1.2}deg; --ac: ${['var(--river-mid)', 'var(--sage-ink)', 'var(--sun)', 'var(--olive)', 'var(--sakura)', 'var(--wood)'][i % 6]}`}>
-            {(w.data.thumb || w.data.cover) && (
-              <a class="shot" href={w.data.live ?? `/work/${w.id}/`} tabindex="-1" aria-hidden="true">
-                <Picture src={w.data.thumb ?? w.data.cover!.src} alt="" widths={[360, 640, 900]} sizes="(max-width: 820px) 92vw, 46vw" formats={['avif', 'webp']} fallbackFormat="jpg" width={900} />
-                <span class="open">{w.data.live ? 'Open live ↗' : 'Read more →'}</span>
-              </a>
-            )}
-            <div class="top">
-              <h2 class="display">{w.data.title.toUpperCase()}</h2>
-              <p class="status">{w.data.status}</p>
+        FIELDS.map((f) => (
+          <>
+            <div class="field" style={`--ground:${f.ground}`}>
+              <ol class:list={['in', { solo: f.ids.length === 1 }]}>
+                {f.ids.map((id) => {
+                  const w = get(id);
+                  const d = w.data;
+                  return (
+                    <li id={id}>
+                      <PopUp id={id} href={d.live} class="stage" />
+                      <div class="text">
+                        <h2 class="display">{d.title.toUpperCase()}</h2>
+                        <p class="summary">{d.summary}</p>
+                        {d.excerpt && <p class="more">{d.excerpt}</p>}
+                        <div class="links">
+                          <a class="btn solid" href={d.live}>
+                            {id === 'brownout' ? 'Play' : 'Open'} {d.title} ↗
+                          </a>
+                          <a class="quiet" href={`/work/${id}/`} aria-label={`Read the case study: ${d.title}`}>
+                            Read the case study
+                          </a>
+                          <a class="quiet" href={d.repo} aria-label={`Source code: ${d.title}`}>
+                            Source ↗
+                          </a>
+                        </div>
+                        <p class="small">
+                          {d.status}. Built with {d.stack.filter((s) => s !== 'GitHub Actions').join(', ')}.
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
-            <p class="summary">{w.data.summary}</p>
-            <div class="body">
-              {w.data.page ? <p>{w.data.excerpt}</p> : <Content />}
-            </div>
-            {w.data.credit && !w.data.page && <p class="credit">{w.data.credit}</p>}
-            <div class="foot">
-              <ul class="stack">
-                {w.data.stack.map((s) => (
-                  <li>{s}</li>
-                ))}
-              </ul>
-              <div class="links">
-                {w.data.page && <a href={`/work/${w.id}/`}>Read the case study →</a>}
-                {w.data.live && <a href={w.data.live}>Open live ↗</a>}
-                {w.data.repo && <a href={w.data.repo}>Source ↗</a>}
-              </div>
-            </div>
-          </li>
+            {'after' in f && <Bend name={f.after} class="between" />}
+          </>
         ))
       }
-    </ol>
+    </div>
+    <picture class="torn" aria-hidden="true">
+      <source media="(max-width: 700px)" srcset="/img/paper/torn-s.svg" />
+      <img src="/img/paper/torn.svg" alt="" width="1600" height="80" loading="lazy" decoding="async" />
+    </picture>
     <p class="wrap earlier">
       Looking for my capstone? <a href="/work/buynabay/">BuyNaBay</a>, the campus marketplace my team built at university, has its own page.
     </p>
@@ -66,87 +82,152 @@ const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await re
 </Base>
 
 <style>
+  main {
+    overflow-x: clip;
+  }
   .head {
-    padding-block: clamp(32px, 6vw, 88px) clamp(28px, 4vw, 56px);
+    position: relative;
+    z-index: 1;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: clamp(4px, 1vw, 16px) var(--gutter) 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 27em);
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px clamp(24px, 5vw, 80px);
+    margin-bottom: clamp(-96px, -5.4vw, -30px);
   }
   h1 {
-    font-size: clamp(72px, 14vw, 200px);
+    font-size: clamp(76px, 12.4vw, 190px);
     line-height: 0.84;
   }
   .lede {
-    margin-top: 20px;
-    max-width: 34em;
-    font-size: clamp(19px, 1.9vw, 24px);
+    font-size: clamp(18px, 1.5vw, 21px);
     line-height: 1.45;
   }
-  .list {
+  .fields {
+    position: relative;
+    isolation: isolate;
+  }
+  .field {
+    position: relative;
+  }
+  .field::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0;
+    z-index: 0;
+    background: var(--ground);
+  }
+  .fields :global(.between) {
+    z-index: 1;
+    margin-block: calc(-1 * clamp(10px, 1.8vw, 30px));
+  }
+  .in {
+    position: relative;
+    z-index: 2;
     list-style: none;
+    max-width: var(--max);
     margin: 0 auto;
-    padding-top: clamp(24px, 4vw, 48px);
+    padding: clamp(20px, 3vw, 48px) var(--gutter);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 clamp(24px, 4vw, 56px);
+    gap: clamp(28px, 4.5vw, 72px);
   }
-  .item {
+  li {
+    scroll-margin-top: 24px;
+  }
+  .solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .solo li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: clamp(20px, 3.4vw, 56px);
+    align-items: center;
+  }
+  .text {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 28px 0 32px;
-    border-top: 6px solid var(--ac);
+    align-items: flex-start;
+    gap: 14px;
   }
-  /* The preview: a paper print of the live page. Straightens and lifts on hover. */
-  .shot {
-    position: relative;
+  .fields :global(.stage) {
+    width: calc(100% + clamp(0px, 4vw, 76px));
+    margin-left: calc(-1 * clamp(0px, 2vw, 38px));
+  }
+  .solo :global(.stage) {
+    width: calc(100% + clamp(0px, 5.4vw, 104px));
+    margin-left: calc(-1 * clamp(0px, 5.4vw, 104px));
+  }
+  h2 {
+    font-size: clamp(46px, 5vw, 78px);
+    line-height: 0.9;
+  }
+  .solo h2 {
+    font-size: clamp(56px, 7.4vw, 118px);
+  }
+  .summary {
+    max-width: 27em;
+    font-size: clamp(19px, 1.5vw, 22px);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .more {
+    max-width: 34em;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 22px;
+    margin-top: 4px;
+  }
+  .btn.solid {
+    background: var(--rosewood);
+    border-color: var(--rosewood);
+    color: var(--paper);
+  }
+  .btn.solid:hover {
+    background: var(--river);
+    border-color: var(--river);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+  .quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration-color: var(--rosewood);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .quiet:hover {
+    color: var(--rosewood);
+  }
+  .small {
+    max-width: 40em;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .torn {
     display: block;
-    margin-bottom: 10px;
-    border: 6px solid var(--paper);
-    outline: 2px solid color-mix(in oklab, var(--ac) 55%, var(--ink));
-    background: var(--paper);
-    transform: rotate(var(--tilt));
-    filter: drop-shadow(0 10px 14px rgb(62 44 32 / 0.2));
-    transition:
-      transform 0.45s var(--ease-out),
-      filter 0.3s;
+    margin-top: -1px;
   }
-  .shot :global(img) {
+  .torn img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top center;
-  }
-  .shot .open {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    padding: 6px 12px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 13px;
-    font-weight: 700;
-    opacity: 0;
-    transform: translateY(6px);
-    transition:
-      opacity 0.2s,
-      transform 0.3s var(--ease-out);
-  }
-  .shot:hover {
-    transform: rotate(0deg) translateY(-6px);
-    filter: drop-shadow(0 18px 22px rgb(62 44 32 / 0.28));
-  }
-  .shot:hover .open {
-    opacity: 1;
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .shot,
-    .shot .open {
-      transition: none;
-    }
   }
   .earlier {
-    padding-block: 8px clamp(48px, 7vw, 96px);
+    padding-block: clamp(16px, 2vw, 28px) clamp(16px, 3vw, 48px);
     font-size: 18px;
     line-height: 1.5;
   }
@@ -154,93 +235,27 @@ const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await re
     color: var(--river-ink);
     font-weight: 700;
   }
-  .top {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  h2 {
-    font-size: clamp(38px, 4.6vw, 64px);
-    line-height: 0.92;
-  }
-  .status {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
-  }
-  .summary {
-    font-size: 19px;
-    line-height: 1.45;
-    font-weight: 500;
-  }
-  .body :global(p) {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.55;
-  }
-  .credit {
-    font-size: 15px;
-    line-height: 1.5;
-    padding: 10px 12px;
-    background: color-mix(in oklab, var(--ac) 12%, var(--paper));
-  }
-  .foot {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding-top: 8px;
-  }
-  .stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .stack li {
-    padding: 3px 9px;
-    background: color-mix(in oklab, var(--ac) 16%, var(--paper));
-    font-size: 13px;
-  }
-  .links {
-    display: flex;
-    gap: 8px;
-  }
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 2px solid var(--ink);
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 15px;
-    text-decoration: none;
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s;
-  }
-  .links a:first-child {
-    background: var(--rosewood);
-    color: var(--paper);
-  }
-  .links a:hover {
-    background: var(--river);
-    border-color: var(--river);
-    color: var(--paper);
-  }
-  .links a:active {
-    transform: translateY(1px);
-  }
   @media (max-width: 820px) {
-    .list {
+    .head {
       grid-template-columns: minmax(0, 1fr);
+      margin-bottom: -20px;
+    }
+    .in,
+    .solo li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .in {
+      gap: 56px;
+    }
+    li,
+    .solo li {
+      gap: 20px;
+    }
+    .fields :global(.stage),
+    .solo :global(.stage) {
+      width: calc(100% + var(--gutter) * 1.7);
+      margin-inline: calc(var(--gutter) * -0.85);
+      margin-bottom: 18px;
     }
   }
 </style>

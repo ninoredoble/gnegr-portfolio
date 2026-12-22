@@ -1,7 +1,8 @@
 # KIRIGAMI scene licence
 
 The hero scene is adapted from KIRIGAMI on openlanding.page.
-Our changes: three engine patches (see scripts/extract-kirigami.mjs) and the Mindanao additions in public/kirigami/mindanao.js.
+Our changes: small engine patches (see scripts/extract-kirigami.mjs), a bamboo arko in place of the torii (scripts/arko.mjs),
+and the Mindanao additions in public/kirigami/mindanao.js.
 
 ```
 KIRIGAMI
