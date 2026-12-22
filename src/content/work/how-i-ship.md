@@ -2,10 +2,10 @@
 title: How I ship
 summary: Specs before code, tests before fixes, and a quality check nothing gets past. It's how I work as designer, developer and QA at once.
 kind: process
-featured: 2
+page: true
 role: Design, development and QA
 period: Every project
-stack: [Written specs, Automated tests, Git hooks, Code review, Claude Code]
+stack: [Written specs, Automated tests, Git hooks, Code review]
 status: How Kivora and this site are built
 credit: The review pipeline and task tooling I use are open-source projects by Kun Chen (firstmate, no-mistakes).
 sensitive: true

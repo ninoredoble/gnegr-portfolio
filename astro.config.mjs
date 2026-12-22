@@ -8,6 +8,13 @@ export default defineConfig({
   // React only for the small interactive islands (dock, scroll reveal, paper notes). They load
   // after the hero, so the first paint never waits on them.
   integrations: [react()],
+  // Retired Lab scenes: old links land on the Lab instead of a 404.
+  redirects: {
+    '/lab/light-travel': '/lab/',
+    '/lab/sun-at-8n': '/lab/',
+    '/lab/field-notes': '/lab/',
+    '/lab/twenty-four-seasons': '/lab/',
+  },
   trailingSlash: 'ignore',
   // Inline the small stylesheets (a few KB each) so nothing blocks the first paint.
   build: { format: 'directory', inlineStylesheets: 'always' },

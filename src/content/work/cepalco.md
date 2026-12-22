@@ -2,7 +2,7 @@
 title: CEPALCO
 summary: A complaint ticketing system an electric utility ran in production, and a fuel analytics tool for its staff.
 kind: production
-featured: 3
+featured: 2
 role: UI/UX and system development intern
 period: February to May 2026
 stack: [FastAPI, PostgreSQL, SQLAlchemy, Tailwind CSS, Nginx, React, pandas, Docker]

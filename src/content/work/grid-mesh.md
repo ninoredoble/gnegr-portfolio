@@ -1,8 +1,9 @@
 ---
 title: Grid mesh
 summary: Trip a breaker on a small illustrative grid and watch the power reroute.
+excerpt: Control-room mimic board for a 7-bus ring running a DC load-flow model in the browser, with invented figures for illustration.
 kind: study
-featured: 5
+page: true
 role: Solo. Design and code
 period: "2026"
 stack: [HTML, CSS, JavaScript, SVG, DC load flow]

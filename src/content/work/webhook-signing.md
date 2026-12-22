@@ -1,8 +1,9 @@
 ---
 title: Webhook signing
 summary: HMAC signing, idempotency and retry backoff you can poke at in the browser.
+excerpt: Interactive HMAC-SHA256 signing and exponential-backoff retry simulator in plain JavaScript with sample events and no server.
 kind: systems
-featured: 4
+page: true
 role: Solo. Design and code
 period: "2026"
 stack: [HTML, CSS, JavaScript, Web Crypto API]

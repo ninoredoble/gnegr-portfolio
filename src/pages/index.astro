@@ -10,7 +10,7 @@ import { NAV } from '../data/nav';
 import ScrollReveal from '../components/react/ScrollReveal';
 import PaperNotes from '../components/react/PaperNotes';
 
-const all = await getCollection('work');
+const all = (await getCollection('work')).filter((w) => w.data.kind !== 'process' && (w.data.featured || w.data.kind !== 'product'));
 const featured = all
   .filter((w) => w.data.featured)
   .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0));

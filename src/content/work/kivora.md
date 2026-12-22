@@ -1,16 +1,18 @@
 ---
 title: Kivora
-summary: Restaurants publish their menu once; guests tap the table and see it on their phone. I designed it, built it and tested it. It's live on the App Store.
+summary: Restaurants publish their menu once; guests tap the table and see it on their phone. I design, build and test it with my co-founder. It's live on the App Store.
 kind: product
 featured: 1
 role: Co-founder · UI/UX design, development and QA
 period: 2026 to now
-stack: [Flutter, Riverpod, Supabase, PostgreSQL, Edge Functions, Flutter web, Cloudflare Pages]
+stack: [Flutter, Riverpod, PostgreSQL, TypeScript, Deno, Flutter web, Cloudflare]
 status: Live on the App Store (iOS)
 links:
   - label: App Store
     href: https://apps.apple.com/ph/app/kivora-digital-touchpoint/id6831002615
     primary: true
+  - label: Product page
+    href: https://mixcortex.com/kivora/
   - label: Try the demo café
     href: https://menu.mixcortex.com/kivora-demo-cafe
 org:
@@ -60,7 +62,7 @@ Owners can hand Kivora a photo of a paper menu, a spreadsheet or plain text, and
 ## Quality
 
 - Decisions and specs written down before the code they cover.
-- Hundreds of automated tests, and a check that has to pass before any change is merged.
+- Thousands of automated tests, and a check that has to pass before any change is merged.
 - 48 px touch targets, text that scales to 200%, and colour never used on its own to carry meaning.
 
 [How I ship →](/work/how-i-ship/)
