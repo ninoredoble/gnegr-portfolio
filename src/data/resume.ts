@@ -1,6 +1,6 @@
 // The one source for the resume: /resume/ renders it, and printing that page gives the PDF.
-// Rules (GLOSSARY.md, docs/adr/0001 & 0002): plain English, zero jargon stuffing, no fake-data
-// studies, no raw commit counts. Experience = real organizations; Projects = real builds.
+// Rules (GLOSSARY.md, docs/adr/0001 & 0002): plain English, zero jargon stuffing, no weak
+// studies, no raw commit counts. Experience = real organizations; Projects = Brownout (the one flagship study, ADR 0003) and this site.
 // Backend work is described by what was built (PostgreSQL, TypeScript functions); the Supabase
 // platform is named once, under Skills > Cloud & Tools. Kivora counts are Niño's own migrations and
 // functions (first commit), not the repo totals.
@@ -95,6 +95,20 @@ export const RESUME = {
   ] satisfies Role[],
   projects: [
     {
+      title: 'Brownout, a browser game about power grids',
+      metaLinks: [
+        { label: 'ninoredoble.github.io/brownout', href: 'https://ninoredoble.github.io/brownout/' },
+        { label: 'github.com/ninoredoble/brownout', href: 'https://github.com/ninoredoble/brownout' },
+      ],
+      stack: 'TypeScript, Three.js, Web Audio, Vite',
+      link: '/work/brownout/',
+      bullets: [
+        'Designed and built a 3D game where you keep a city lit: overloaded lines burn out and push their load onto the next one.',
+        'Wrote the power-flow solver behind it, with tests proving the evening has exactly one perfect move.',
+        'Made it work by touch, mouse and keyboard on ten screen sizes, in about 175 KB of compressed JavaScript.',
+      ],
+    },
+    {
       title: 'Personal Portfolio & Resume Platform',
       metaLinks: [
         { label: 'ninoredoble.is-a.dev', href: 'https://ninoredoble.is-a.dev/' },
@@ -110,7 +124,7 @@ export const RESUME = {
   ] as Project[],
   skills: [
     { group: 'Languages', items: 'TypeScript, JavaScript, Dart, Python, SQL' },
-    { group: 'Frontend & Mobile', items: 'Flutter, React, React Native (Expo), Next.js, Astro, Tailwind CSS' },
+    { group: 'Frontend & Mobile', items: 'Flutter, React, React Native (Expo), Next.js, Astro, Three.js, Tailwind CSS' },
     { group: 'Backend & Data', items: 'PostgreSQL (schema design, row-level security, indexing, migrations), REST APIs, FastAPI, SQLAlchemy, Deno, pandas' },
     { group: 'Cloud & Tools', items: 'Docker, Nginx, Cloudflare (Pages, R2), Supabase, GitHub Actions' },
     { group: 'Design', items: 'Figma, design systems, design tokens, accessibility (WCAG AA)' },

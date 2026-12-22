@@ -2,7 +2,7 @@
 title: This portfolio
 summary: The site you are reading, built as a fast static portfolio with a single-source HTML/PDF resume and an automated fact gate.
 kind: systems
-featured: 3
+featured: 4
 role: Solo. Design, code and copy
 period: "2026"
 stack: [Astro, React, TypeScript, CSS, GitHub Actions, GitHub Pages]
