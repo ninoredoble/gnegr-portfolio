@@ -8,86 +8,128 @@ import { RESUME as R } from '../data/resume';
 <Base title="Resume · Niño Redoble" description={R.summary}>
   <script is:inline slot="head">if (location.search.indexOf('preview') > -1) document.documentElement.classList.add('preview');</script>
   <div class="screen-only"><SiteHeader /></div>
-  <main id="main" class="wrap">
+  <main id="main" class="wrap resume-wrap">
     <div class="tools screen-only">
       <a class="btn print" href="/resume.pdf" download="Nino-Redoble-Resume.pdf">Download PDF</a>
     </div>
 
     <article class="sheet">
       <header class="top">
-        <div>
-          <h1 class="display">{R.name.toUpperCase()}</h1>
-          <p class="headline">{R.headline} · {R.location}</p>
-        </div>
-        <ul class="contact">
-          {R.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-        </ul>
+        <h1 class="name">{R.name}</h1>
+        <p class="headline">{R.headline}</p>
+        <p class="contact">
+          <span class="contact-line">
+            <span>{R.location}</span>
+            <span class="sep" aria-hidden="true"> · </span>
+            <a href={R.links[0].href}>{R.links[0].label}</a>
+          </span>
+          <span class="contact-line">
+            {
+              R.links.slice(1).map((l, i) => (
+                <>
+                  {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
+                  <a href={l.href}>{l.label}</a>
+                </>
+              ))
+            }
+          </span>
+        </p>
       </header>
 
-      <p class="summary">{R.summary}</p>
+      <section aria-labelledby="sec-summary">
+        <h2 id="sec-summary">Summary</h2>
+        <p class="summary">{R.summary}</p>
+      </section>
 
-      <section>
-        <h2 class="display">EXPERIENCE</h2>
+      <section aria-labelledby="sec-exp">
+        <h2 id="sec-exp">Experience</h2>
         {
           R.experience.map((e) => (
-            <div class="role">
-              <div class="role-head">
-                <h3>
-                  {e.title}, <span class="org">{e.org}</span>
-                </h3>
-                <span class="period">{e.period}</span>
+            <div class="entry">
+              <div class="entry-head">
+                <h3>{e.title}</h3>
+                {e.link && <a class="case-link screen-only" href={e.link}>Case study →</a>}
               </div>
+              <p class="entry-meta">
+                {e.org} · {e.location} · {e.period}
+              </p>
+              {
+                (e.metaLinks || e.stack) && (
+                  <p class="entry-links">
+                    {e.metaLinks?.map((ml, i) => (
+                      <>
+                        {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
+                        <a href={ml.href}>{ml.label}</a>
+                      </>
+                    ))}
+                    {e.metaLinks && e.stack && ' · '}
+                    {e.stack}
+                  </p>
+                )
+              }
               <ul>
                 {e.bullets.map((b) => <li>{b}</li>)}
               </ul>
-              {e.link && <a class="more screen-only" href={e.link}>Case study →</a>}
             </div>
           ))
         }
       </section>
 
-      <section>
-        <h2 class="display">SELECTED STUDIES</h2>
-        <ul class="studies">
-          {
-            R.studies.map((s) => (
-              <li>
-                <a href={s.href}>{s.label}</a>: {s.note}
-              </li>
-            ))
-          }
-        </ul>
+      <section aria-labelledby="sec-proj">
+        <h2 id="sec-proj">Projects</h2>
+        {
+          R.projects.map((p) => (
+            <div class="entry project">
+              <div class="entry-head">
+                <h3>{p.title}</h3>
+                {p.link && <a class="case-link screen-only" href={p.link}>Case study →</a>}
+              </div>
+              <p class="entry-meta">
+                {p.metaLinks.map((ml, i) => (
+                  <>
+                    {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
+                    <a href={ml.href}>{ml.label}</a>
+                  </>
+                ))}
+                {' · '}
+                {p.stack}
+                {p.period ? ` · ${p.period}` : ''}
+              </p>
+              <ul>
+                {p.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+            </div>
+          ))
+        }
       </section>
 
-      <section class="two">
-        <div>
-          <h2 class="display">SKILLS</h2>
-          <dl class="skills">
-            {
-              R.skills.map((s) => (
-                <div>
-                  <dt>{s.group}</dt>
-                  <dd>{s.items}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-        <div>
-          <h2 class="display">EDUCATION</h2>
+      <section aria-labelledby="sec-skills">
+        <h2 id="sec-skills">Skills</h2>
+        <dl class="skills">
           {
-            R.education.map((e) => (
-              <p class="edu">
-                <strong>{e.title}</strong>
-                <br />
-                {e.org} · {e.period}
-              </p>
+            R.skills.map((s) => (
+              <div>
+                <dt>{s.group}:</dt>{' '}
+                <dd>{s.items}</dd>
+              </div>
             ))
           }
-          <ul class="honours">
-            {R.honours.map((h) => <li>{h}</li>)}
-          </ul>
-        </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="sec-edu">
+        <h2 id="sec-edu">Education</h2>
+        {
+          R.education.map((e) => (
+            <div class="edu">
+              <p class="edu-main">
+                <strong>{e.title}</strong> · {e.org} · {e.period}
+              </p>
+              {e.capstone && <p class="edu-notes">{e.capstone.before}<a href={e.capstone.href}>{e.capstone.name}</a>{e.capstone.after}</p>}
+              {e.notes && <p class="edu-notes">{e.notes}</p>}
+            </div>
+          ))
+        }
       </section>
     </article>
   </main>
@@ -95,219 +137,422 @@ import { RESUME as R } from '../data/resume';
 </Base>
 
 <style>
+  .resume-wrap {
+    padding-bottom: clamp(24px, 4vw, 56px);
+  }
   .tools {
+    max-width: 860px;
+    margin: 0 auto;
     display: flex;
     justify-content: flex-end;
-    padding-block: 8px 20px;
+    padding-block: 8px 18px;
   }
   .print {
     background: var(--rosewood);
     border-color: var(--rosewood);
     color: var(--paper);
     font-family: inherit;
+    font-size: 15px;
+    min-height: 44px;
+    padding: 0 20px;
     cursor: pointer;
   }
   .print:hover {
     background: var(--river);
     border-color: var(--river);
   }
+
+  /* Clean white document sheet on warm Paper canvas on screen; full-bleed on print. */
   .sheet {
-    max-width: 900px;
+    --sheet-ink: #2b1f18;
+    --sheet-muted: #5e4b3f;
+    --sheet-accent: var(--rosewood);
+    --sheet-dot: var(--sakura);
+    --sheet-link: var(--river-ink);
+    --sheet-rule: #ded3c8;
+
+    max-width: 860px;
     margin: 0 auto;
-    font-size: 16px;
-    line-height: 1.5;
+    padding: clamp(30px, 5vw, 54px) clamp(22px, 5vw, 56px);
+    background: #ffffff;
+    color: var(--sheet-ink);
+    box-shadow: 0 12px 36px rgb(62 44 32 / 0.1), 0 1px 0 rgb(62 44 32 / 0.08);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.48;
   }
+
   .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 24px;
-    flex-wrap: wrap;
-    padding-bottom: 14px;
-    border-bottom: 3px solid var(--rosewood);
+    text-align: center;
+    padding-bottom: 12px;
   }
-  h1 {
-    font-size: clamp(48px, 8vw, 88px);
-    line-height: 0.85;
+  .name {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: clamp(32px, 4.6vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.008em;
+    color: var(--sheet-ink);
+  }
+  .name::after {
+    content: '.';
+    color: var(--sheet-accent);
   }
   .headline {
-    margin-top: 8px;
+    margin-top: 5px;
+    font-size: 15.5px;
     font-weight: 700;
-    font-size: 17px;
+    letter-spacing: 0.01em;
+    color: var(--sheet-ink);
   }
   .contact {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 14px;
-    text-align: right;
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--sheet-muted);
+    max-width: 680px;
+    margin-inline: auto;
   }
-  .contact a {
-    display: inline-block;
-    min-height: 24px;
-    padding: 2px 0;
+  .contact-line {
+    display: block;
+  }
+  .sep {
+    color: #9e8a7d;
   }
   .contact a,
-  .studies a,
-  .more {
-    color: var(--river-ink);
+  .entry-meta a,
+  .entry-links a {
+    color: var(--sheet-link);
+    text-decoration: none;
+  }
+  .contact a:hover,
+  .entry-meta a:hover,
+  .entry-links a:hover,
+  .case-link:hover {
+    text-decoration: underline;
     text-decoration-color: var(--sun);
-    text-underline-offset: 3px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
   }
-  .summary {
-    margin: 16px 0 4px;
-    font-size: 17px;
-  }
+
   section {
-    margin-top: 22px;
+    margin-top: 20px;
   }
   h2 {
-    font-size: 30px;
-    line-height: 1;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 10px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sheet-accent);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--sheet-rule);
+    margin-bottom: 9px;
   }
-  .role {
-    margin-bottom: 14px;
+  .summary {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--sheet-ink);
   }
-  .role-head {
+
+  .entry {
+    margin-bottom: 15px;
+  }
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+  .entry-head {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
     align-items: baseline;
+    gap: 12px;
   }
   h3 {
-    font-size: 17px;
+    font-family: var(--font-body);
+    font-size: 15.2px;
     font-weight: 700;
+    line-height: 1.25;
+    color: var(--sheet-ink);
   }
-  .org {
-    font-weight: 500;
-  }
-  .period {
-    font-size: 14px;
+  .case-link {
+    font-size: 12.2px;
     font-weight: 700;
+    color: var(--sheet-link);
+    text-decoration: none;
     white-space: nowrap;
   }
-  .role ul,
-  .studies {
-    margin: 6px 0 0;
-    padding-left: 18px;
+  .entry-meta,
+  .entry-links {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--sheet-muted);
   }
-  .role li,
-  .studies li {
-    margin-bottom: 4px;
-  }
-  .more {
-    display: inline-block;
-    margin-top: 4px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .two {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 32px;
-  }
-  .skills {
-    margin: 0;
-  }
-  .honours {
-    margin: 8px 0 0;
-    padding-left: 18px;
-  }
-  .skills > div {
+  .entry-meta:last-of-type,
+  .entry-links {
     margin-bottom: 6px;
   }
-  dt {
-    font-weight: 700;
-    display: inline;
+  .entry-meta + .entry-links {
+    margin-top: 1px;
   }
-  dt::after {
-    content: ': ';
+  .entry ul {
+    margin: 0;
+    padding-left: 15px;
+    list-style: disc;
+  }
+  .entry li {
+    padding-left: 2px;
+    margin-bottom: 4px;
+    font-size: 14.1px;
+    line-height: 1.44;
+    text-wrap: pretty;
+  }
+  .entry li:last-child {
+    margin-bottom: 0;
+  }
+  .entry li::marker {
+    color: var(--sheet-dot);
+    font-size: 0.78em;
+  }
+
+  .skills {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  .skills > div {
+    margin-bottom: 4px;
+  }
+  .skills > div:last-child {
+    margin-bottom: 0;
+  }
+  dt {
+    display: inline;
+    font-weight: 700;
+    color: var(--sheet-ink);
   }
   dd {
     display: inline;
     margin: 0;
+    color: var(--sheet-ink);
   }
-  @media (max-width: 700px) {
-    .two {
-      grid-template-columns: minmax(0, 1fr);
+
+  .edu-main {
+    margin: 0;
+    font-size: 14.2px;
+    line-height: 1.42;
+  }
+  .edu-notes a {
+    color: var(--river-ink);
+    text-decoration: none;
+  }
+  .edu-notes {
+    margin: 3px 0 0;
+    font-size: 13.4px;
+    line-height: 1.4;
+    color: var(--sheet-muted);
+  }
+
+  @media (max-width: 640px) {
+    .sheet {
+      padding: 24px 18px;
     }
-    .contact {
-      text-align: left;
+    .entry-head {
+      flex-direction: column;
+      gap: 2px;
     }
   }
 
-  /* ?preview: just the sheet, for the hover thumbnail the build screenshots. */
-  :global(html.preview) .screen-only {
+  /* ?preview: just the white A4-proportioned sheet for the footer hover thumbnail. */
+  :global(html.preview) .screen-only,
+  :global(html.preview) :global(.dock-outer) {
     display: none !important;
   }
   :global(html.preview body) {
     background: #fff;
   }
-  :global(html.preview) .sheet {
-    padding: 56px 60px;
-    font-size: 15px;
+  :global(html.preview .resume-wrap) {
+    max-width: none;
+    padding: 0;
   }
-  :global(html.preview .reveal) {
-    opacity: 1 !important;
-    transform: none !important;
+  :global(html.preview) .sheet {
+    max-width: none;
+    height: 1273px;
+    overflow: hidden;
+    padding: 44px 52px;
+    box-shadow: none;
+    font-size: 12.6px;
+    line-height: 1.36;
+  }
+  :global(html.preview) .name {
+    font-size: 33px;
+  }
+  :global(html.preview) .headline {
+    font-size: 13.4px;
+    margin-top: 3px;
+  }
+  :global(html.preview) .contact {
+    font-size: 11.4px;
+    margin-top: 5px;
+    line-height: 1.36;
+    max-width: none;
+  }
+  :global(html.preview) section {
+    margin-top: 21px;
+  }
+  :global(html.preview) h2 {
+    font-size: 10px;
+    margin-bottom: 6.5px;
+    padding-bottom: 3px;
+  }
+  :global(html.preview) .summary {
+    font-size: 12.4px;
+    line-height: 1.38;
+  }
+  :global(html.preview) h3 {
+    font-size: 14px;
+  }
+  :global(html.preview) .entry {
+    margin-bottom: 16px;
+  }
+  :global(html.preview) .entry-meta,
+  :global(html.preview) .entry-links {
+    font-size: 12px;
+  }
+  :global(html.preview) .entry-meta:last-of-type,
+  :global(html.preview) .entry-links {
+    margin-bottom: 4px;
+  }
+  :global(html.preview) .entry li {
+    font-size: 12.7px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  :global(html.preview) .skills {
+    font-size: 12.7px;
+    line-height: 1.36;
+  }
+  :global(html.preview) .skills > div {
+    margin-bottom: 5px;
+  }
+  :global(html.preview) .edu-main {
+    font-size: 12.3px;
+  }
+  :global(html.preview) .edu-notes {
+    font-size: 11.6px;
   }
 
-  /* One A4 page, ink-light. Uses the same three colours. */
+  /* One spacious, readable A4 page. Native disc markers preserve ATS reading order in PDF text. */
   @media print {
     @page {
       size: A4;
-      margin: 12mm 14mm;
+      margin: 11mm 12.5mm;
     }
     :global(body) {
       background: #fff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .screen-only {
+    .screen-only,
+    :global(.dock-outer) {
       display: none !important;
     }
-    :global(.wrap) {
+    :global(.wrap),
+    .resume-wrap {
       padding: 0;
+      margin: 0;
       max-width: none;
     }
     .sheet {
       max-width: none;
-      font-size: 10pt;
-      line-height: 1.38;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      background: #fff;
+      font-size: 8.65pt;
+      line-height: 1.35;
     }
-    /* Plain, readable headings in the PDF. */
-    h1,
-    h2 {
-      font-family: var(--font-body);
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .top {
+      padding-bottom: 4.5pt;
     }
-    h1 {
-      font-size: 26pt;
-      line-height: 1;
+    .name {
+      font-size: 24.5pt;
+      line-height: 1.04;
+      letter-spacing: -0.008em;
     }
-    h2 {
-      font-size: 12.5pt;
-      letter-spacing: 0.06em;
+    .headline {
+      margin-top: 2pt;
+      font-size: 10.2pt;
     }
-    .headline,
-    .summary,
-    h3 {
-      font-size: 10.5pt;
-    }
-    .contact,
-    .period {
-      font-size: 9pt;
+    .contact {
+      margin-top: 3.5pt;
+      font-size: 8.2pt;
+      line-height: 1.34;
+      max-width: none;
     }
     section {
-      margin-top: 12px;
+      margin-top: 12pt;
       break-inside: avoid;
     }
-    .role {
+    h2 {
+      font-size: 8pt;
+      letter-spacing: 0.04em; /* wider tracking makes PDF text extract as "S U M M A R Y" */
+      padding-bottom: 2pt;
+      margin-bottom: 4.8pt;
+    }
+    .summary {
+      font-size: 8.7pt;
+      line-height: 1.42;
+    }
+    .entry {
+      margin-bottom: 10pt;
       break-inside: avoid;
-      margin-bottom: 8px;
+    }
+    h3 {
+      font-size: 9.8pt;
+      line-height: 1.22;
+    }
+    .entry-meta,
+    .entry-links {
+      margin: 0.8pt 0 0;
+      font-size: 8.3pt;
+      line-height: 1.28;
+    }
+    .entry-meta:last-of-type,
+    .entry-links {
+      margin-bottom: 3.6pt;
+    }
+    .entry-meta + .entry-links {
+      margin-top: 0.6pt;
+    }
+    .entry ul {
+      padding-left: 11pt;
+    }
+    .entry li {
+      padding-left: 1.8pt;
+      margin-bottom: 3pt;
+      font-size: 8.7pt;
+      line-height: 1.36;
+    }
+    .entry li::marker {
+      font-size: 0.78em;
+    }
+    .skills {
+      font-size: 8.8pt;
+      line-height: 1.35;
+    }
+    .skills > div {
+      margin-bottom: 2.6pt;
+    }
+    .edu-main {
+      font-size: 8.8pt;
+      line-height: 1.34;
+    }
+    .edu-notes {
+      margin-top: 1.8pt;
+      font-size: 8.4pt;
+      line-height: 1.34;
     }
     a {
       text-decoration: none;

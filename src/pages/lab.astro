@@ -7,8 +7,8 @@ import SiteFooter from '../components/SiteFooter.astro';
 import WeaveBand from '../components/WeaveBand.astro';
 
 const lab = (await getCollection('work'))
-  .filter((w) => !w.data.featured)
-  .sort((a, b) => Number(!!b.data.live) - Number(!!a.data.live) || a.data.title.localeCompare(b.data.title));
+  .filter((w) => !w.data.featured && ['study', 'systems'].includes(w.data.kind))
+  .sort((a, b) => Number(b.data.page) - Number(a.data.page) || Number(!!b.data.live) - Number(!!a.data.live) || a.data.title.localeCompare(b.data.title));
 const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await render(w)).Content })));
 ---
 
@@ -58,6 +58,9 @@ const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await re
         ))
       }
     </ol>
+    <p class="wrap earlier">
+      Looking for my capstone? <a href="/work/buynabay/">BuyNaBay</a>, the campus marketplace my team built at university, has its own page.
+    </p>
   </main>
   <SiteFooter />
 </Base>
@@ -141,6 +144,15 @@ const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await re
     .shot .open {
       transition: none;
     }
+  }
+  .earlier {
+    padding-block: 8px clamp(48px, 7vw, 96px);
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .earlier a {
+    color: var(--river-ink);
+    font-weight: 700;
   }
   .top {
     display: flex;

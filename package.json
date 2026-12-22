@@ -3,7 +3,7 @@
   "private": true,
   "version": "4.0.0",
   "type": "module",
-  "description": "Niño Redoble: AI product engineer. Portfolio site.",
+  "description": "Niño Redoble: product designer and full-stack developer. Portfolio site.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build && node scripts/resume-pdf.mjs",

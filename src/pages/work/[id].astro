@@ -59,7 +59,7 @@ const kindLabel = {
       <div class="wrap grid">
         <aside class="meta" aria-label="Project details">
           <dl>
-            <div><dt>Type</dt><dd><span class="kind">{kindLabel}{index < 0 ? ' · from the Lab' : ''}</span></dd></div>
+            <div><dt>Type</dt><dd><span class="kind">{kindLabel}{index < 0 && d.kind !== 'product' && d.kind !== 'process' ? ' · from the Lab' : ''}</span></dd></div>
             <div><dt>Role</dt><dd>{d.role}</dd></div>
             <div><dt>When</dt><dd>{d.period}</dd></div>
             <div><dt>Status</dt><dd>{d.status}</dd></div>
