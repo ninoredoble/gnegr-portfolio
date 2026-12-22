@@ -52,22 +52,21 @@ import { RESUME as R } from '../data/resume';
             <div class="entry">
               <div class="entry-head">
                 <h3>{e.title}</h3>
-                {e.link && <a class="case-link screen-only" href={e.link}>Case study →</a>}
+                <p class="period">{e.period}</p>
               </div>
               <p class="entry-meta">
-                {e.org} · {e.location} · {e.period}
+                <span class="org">{e.org}</span> · {e.location}{e.stack && ` · ${e.stack}`}
+                {e.link && <a class="case-link screen-only" href={e.link}>Case study →</a>}
               </p>
               {
-                (e.metaLinks || e.stack) && (
+                e.metaLinks && (
                   <p class="entry-links">
-                    {e.metaLinks?.map((ml, i) => (
+                    {e.metaLinks.map((ml, i) => (
                       <>
                         {i > 0 && <span class="sep" aria-hidden="true"> · </span>}
                         <a href={ml.href}>{ml.label}</a>
                       </>
                     ))}
-                    {e.metaLinks && e.stack && ' · '}
-                    {e.stack}
                   </p>
                 )
               }
@@ -86,7 +85,7 @@ import { RESUME as R } from '../data/resume';
             <div class="entry project">
               <div class="entry-head">
                 <h3>{p.title}</h3>
-                {p.link && <a class="case-link screen-only" href={p.link}>Case study →</a>}
+                {p.period && <p class="period">{p.period}</p>}
               </div>
               <p class="entry-meta">
                 {p.metaLinks.map((ml, i) => (
@@ -97,7 +96,7 @@ import { RESUME as R } from '../data/resume';
                 ))}
                 {' · '}
                 {p.stack}
-                {p.period ? ` · ${p.period}` : ''}
+                {p.link && <a class="case-link screen-only" href={p.link}>Case study →</a>}
               </p>
               <ul>
                 {p.bullets.map((b) => <li>{b}</li>)}
@@ -126,9 +125,10 @@ import { RESUME as R } from '../data/resume';
         {
           R.education.map((e) => (
             <div class="edu">
-              <p class="edu-main">
-                <strong>{e.title}</strong> · {e.org} · {e.period}
-              </p>
+              <div class="entry-head">
+                <p class="edu-main"><strong>{e.title}</strong> · {e.org}</p>
+                <p class="period">{e.period}</p>
+              </div>
               {e.capstone && <p class="edu-notes">{e.capstone.before}<a href={e.capstone.href}>{e.capstone.name}</a>{e.capstone.after}</p>}
               {e.notes && <p class="edu-notes">{e.notes}</p>}
             </div>
@@ -289,7 +289,19 @@ import { RESUME as R } from '../data/resume';
     line-height: 1.25;
     color: var(--sheet-ink);
   }
+  .period {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sheet-ink);
+    white-space: nowrap;
+  }
+  .org {
+    font-weight: 700;
+    color: var(--sheet-ink);
+  }
   .case-link {
+    margin-left: 6px;
     font-size: 12.2px;
     font-weight: 700;
     color: var(--sheet-link);
@@ -413,7 +425,7 @@ import { RESUME as R } from '../data/resume';
     max-width: none;
   }
   :global(html.preview) section {
-    margin-top: 21px;
+    margin-top: 16px;
   }
   :global(html.preview) h2 {
     font-size: 10px;
@@ -421,14 +433,14 @@ import { RESUME as R } from '../data/resume';
     padding-bottom: 3px;
   }
   :global(html.preview) .summary {
-    font-size: 12.4px;
-    line-height: 1.38;
+    font-size: 13.2px;
+    line-height: 1.4;
   }
   :global(html.preview) h3 {
     font-size: 14px;
   }
   :global(html.preview) .entry {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   :global(html.preview) .entry-meta,
   :global(html.preview) .entry-links {
@@ -439,16 +451,16 @@ import { RESUME as R } from '../data/resume';
     margin-bottom: 4px;
   }
   :global(html.preview) .entry li {
-    font-size: 12.7px;
-    line-height: 1.4;
-    margin-bottom: 5px;
+    font-size: 13.2px;
+    line-height: 1.36;
+    margin-bottom: 4px;
   }
   :global(html.preview) .skills {
-    font-size: 12.7px;
+    font-size: 13.2px;
     line-height: 1.36;
   }
   :global(html.preview) .skills > div {
-    margin-bottom: 5px;
+    margin-bottom: 2.5px;
   }
   :global(html.preview) .edu-main {
     font-size: 12.3px;
@@ -461,7 +473,7 @@ import { RESUME as R } from '../data/resume';
   @media print {
     @page {
       size: A4;
-      margin: 11mm 12.5mm;
+      margin: 10mm 12.5mm;
     }
     :global(body) {
       background: #fff;
@@ -488,7 +500,7 @@ import { RESUME as R } from '../data/resume';
       line-height: 1.35;
     }
     .top {
-      padding-bottom: 4.5pt;
+      padding-bottom: 2.5pt;
     }
     .name {
       font-size: 24.5pt;
@@ -506,26 +518,29 @@ import { RESUME as R } from '../data/resume';
       max-width: none;
     }
     section {
-      margin-top: 12pt;
+      margin-top: 10.5pt;
       break-inside: avoid;
     }
     h2 {
       font-size: 8pt;
       letter-spacing: 0.04em; /* wider tracking makes PDF text extract as "S U M M A R Y" */
       padding-bottom: 2pt;
-      margin-bottom: 4.8pt;
+      margin-bottom: 4pt;
     }
     .summary {
-      font-size: 8.7pt;
-      line-height: 1.42;
+      font-size: 9pt;
+      line-height: 1.4;
     }
     .entry {
-      margin-bottom: 10pt;
+      margin-bottom: 9.5pt;
       break-inside: avoid;
     }
     h3 {
       font-size: 9.8pt;
       line-height: 1.22;
+    }
+    .period {
+      font-size: 8.8pt;
     }
     .entry-meta,
     .entry-links {
@@ -545,19 +560,19 @@ import { RESUME as R } from '../data/resume';
     }
     .entry li {
       padding-left: 1.8pt;
-      margin-bottom: 3pt;
-      font-size: 8.7pt;
-      line-height: 1.36;
+      margin-bottom: 2.3pt;
+      font-size: 9pt;
+      line-height: 1.34;
     }
     .entry li::marker {
       font-size: 0.78em;
     }
     .skills {
-      font-size: 8.8pt;
+      font-size: 9pt;
       line-height: 1.35;
     }
     .skills > div {
-      margin-bottom: 2.6pt;
+      margin-bottom: 1.4pt;
     }
     .edu-main {
       font-size: 8.8pt;

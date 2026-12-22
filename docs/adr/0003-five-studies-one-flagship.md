@@ -11,3 +11,7 @@ Twelve small studies read as filler: most opened with a disclaimer, three were t
 
 - Brownout uses an invented city and network, and nothing from CEPALCO, so it can't be read as a map of a real grid's weak points.
 - Retired pages redirect to The Lab, and their repos are archived, not deleted.
+
+## Update, 2026-12-23
+
+Tao Po joins Brownout on the resume and takes the place of this portfolio there. It is a working Go and PostgreSQL service with public code and tests, so a technical reviewer can check it, while the portfolio is already linked at the top of the page. Selected Work on the home page stays as it is.
