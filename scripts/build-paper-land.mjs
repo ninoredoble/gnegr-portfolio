@@ -1,81 +1,15 @@
 // Builds the land below the hero from the hero's own art (KIRIGAMI, MIT © 2026 Famanias): its
-// river carries on down the page, past the same houses, pines, bamboo and terraces.
+// river carries on down the page, with one small moment on it between each pair of projects.
 //   node scripts/build-paper-land.mjs
 //
-// Writes the drawings to public/img/paper/ (each is an <img>, so the browser paints it once),
-// and src/data/river.json with the boat's route along each bend.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Writes the drawings to public/img/paper/ (each is an <img>, so the browser paints it once), the
+// moments to src/components/moments/ (inline, because parts of them move), and src/data/river.json
+// with where each moment stands and the route of whatever sails past it.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { parts } from './pieces.mjs';
+import { moments } from './moments.mjs';
 
-const scene = readFileSync('src/kirigami/scene.html', 'utf8');
-const mindanao = readFileSync('public/kirigami/mindanao.js', 'utf8');
-
-/* ---------- pieces cut from the hero ---------- */
-
-const clean = (s) =>
-  s
-    .replace(/ role="button"| tabindex="-?\d+"| aria-[a-z]+="[^"]*"| class="[^"]*"| id="(?!clip|grad)[^"]*"/g, '')
-    .replace(/<g style="transition:opacity[^"]*opacity:0">[\s\S]*?<\/g>/g, '')
-    .replace(/ style="transition:[^"]*"/g, '');
-
-/** The whole <g> that starts at `from`. */
-function group(src, from) {
-  const re = /<g[\s>]|<\/g>/g;
-  re.lastIndex = from;
-  let depth = 0;
-  for (let m; (m = re.exec(src)); ) {
-    depth += m[0] === '</g>' ? -1 : 1;
-    if (!depth) return src.slice(from, re.lastIndex);
-  }
-  throw new Error('unclosed group');
-}
-const byId = (id) => {
-  const at = scene.indexOf(`<g id="${id}"`);
-  if (at < 0) throw new Error(`${id} not found`);
-  return group(scene, at);
-};
-/** The direct <g> children of a group. */
-function children(g) {
-  const out = [];
-  let i = g.indexOf('>') + 1;
-  while (g.startsWith('<g', i)) {
-    const c = group(g, i);
-    out.push(c);
-    i += c.length;
-  }
-  return out;
-}
-const pines = children(children(byId('kirigami-mid-trees'))[0]);
-// [piece, its box in the hero: x, y, w, h]
-const PINE = [
-  [453, 251, 49, 126], [426, 291, 61, 162], [460, 331, 53, 142], [464, 364, 59, 156], [520, 403, 45, 116], [600, 543, 53, 128], [602, 583, 61, 150],
-  [664, 620, 47, 112], [526, 1148, 51, 130], [506, 1184, 63, 166], [480, 1223, 69, 182], [482, 1273, 65, 168], [496, 1317, 57, 148],
-].map(([y, x, w, h]) => ({ x, y, w, h: h - 4 }));
-const HOUSE = {
-  upper: { x: 1005, y: 429, w: 71, h: 58 },
-  'mid-left': { x: 946, y: 488, w: 82, h: 67 },
-  terraces: { x: 1086, y: 460, w: 90, h: 74 },
-  'lower-right': { x: 1096, y: 548, w: 84, h: 69 },
-  main: { x: 926, y: 569, w: 104, h: 85 },
-};
-const BAMBOO = { x: 895, y: 384, w: 130, h: 138 };
-const TERRACES = { x: 1051, y: 321, w: 507, h: 272 };
-
-const parts = {};
-pines.forEach((p, i) => (parts[`pine${i}`] = { art: clean(p), ...PINE[i] }));
-for (const [k, b] of Object.entries(HOUSE)) parts[`house-${k}`] = { art: clean(byId(`house-${k}`)), ...b };
-{
-  // The bamboo has no name in the scene: it's the first group drawn after the terraces.
-  const from = scene.indexOf(byId('kirigami-terraces')) + byId('kirigami-terraces').length;
-  parts.bamboo = { art: clean(group(scene, scene.indexOf('<g', from))), ...BAMBOO };
-}
-parts.terraces = { art: clean(byId('kirigami-terraces')), ...TERRACES };
-{
-  const strings = mindanao.slice(mindanao.indexOf('function palm'), mindanao.indexOf('var vinta'));
-  const art = [...strings.matchAll(/'([^']*)'/g)].map((m) => m[1]).join('').replace(/^[\s\S]*?(?=<path fill)/, '');
-  const SH = '#4D2926" opacity="0.28';
-  const flat = art.replace(/<path fill="" transform/, `<path fill="${SH}" transform`).replace(/<\/g><\/g><\/g>$/, '</g>');
-  parts.palm = { art: flat, x: -40, y: -170, w: 124, h: 170 };
-}
+const MOMENTS = moments();
 
 /** Stands a piece on the ground at (x, y), with its height set in drawing units. */
 const used = new Set();
@@ -300,48 +234,102 @@ function valley(W, H, small) {
   write(small ? 'valley-s' : 'valley', W, H, s);
 }
 
-function bend(name, W, H, line, w, above, below, deco, under = () => '') {
+const place = {};
+/**
+ * One gap between two projects: the ground on both sides, the river, a little planting and one
+ * small moment (scripts/moments.mjs). `at` is the moment's middle, its ground line and its scale.
+ */
+function bend(name, W, H, line, w, above, below, { moment, at, foot = 1, under = () => '', deco }) {
   reseed(name.length * 7 + W);
-  const small = W < 1000;
   let s = `<rect width="${W}" height="${H}" fill="${below}"/>`;
-  const mid = sample(line, 16);
-  const flat = [...mid].sort((a, b) => a[0] - b[0]);
+  const flat = sample(line, 16).sort((a, b) => a[0] - b[0]);
   s += `<path d="M-60 -20L-60 ${f(flat[0][1])}${curve(flat, false)}L${W + 60} -20Z" fill="${above}"/>`;
-  s += under();
-  s += river(line, w);
-  s += deco();
+  s += under() + river(line, w) + deco();
   route(name, line, W, H, 0.05, 0.95);
-  void small;
+  if (moment) {
+    const [x, y, k] = at;
+    const m = MOMENTS[moment];
+    place[name] = [+(((x - (m.w * k) / 2) / W) * 100).toFixed(2), +(((y - m.h * k * foot) / H) * 100).toFixed(2), +(((m.w * k) / W) * 100).toFixed(2)];
+  }
   write(name, W, H, s);
 }
+/** Water lilies. */
+const lily = (x, y, k, flower) =>
+  `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="3" cy="5" rx="21" ry="8" fill="#163537" opacity=".24"/><path d="M0 0L18 -4.6A21 8 0 1 0 20 3Z" fill="#6E8262"/><path d="M0 0L-19 3.400A21 8 0 0 0 20 3Z" fill="#56684A"/>` +
+  (flower ? '<path d="M0 -2C-12 -4 -14 -11 -12 -13C-7 -12 -4 -9 0 -2C-6 -9 -5 -16 0 -19C5 -16 6 -9 0 -2C4 -9 7 -12 12 -13C14 -11 12 -4 0 -2Z" fill="#F6CBC6"/><path d="M0 -2C-6 -9 -5 -16 0 -19C5 -16 6 -9 0 -2Z" fill="#FDF6EB"/>' : '') + '</g>';
+/** A low, leafy bush cut from two sheets. */
+const bush = (x, y, k, tone = '#6E8262', dark = '#56684A') => {
+  const d = 'M-40 0C-46 -14 -34 -24 -24 -22C-22 -36 -4 -42 6 -32C16 -42 34 -36 34 -22C46 -20 48 -6 42 0Z';
+  return `<g transform="translate(${x} ${y}) scale(${k})">${sheet(d, tone, { tint: '#3E2C20' })}<path d="M42 0C48 -6 46 -20 34 -22C34 -36 16 -42 6 -32C18 -26 16 -14 8 -10C16 -8 16 -2 12 0Z" fill="${dark}"/><path d="M-28 -6C-26 -12 -20 -14 -14 -13M-10 -22C-6 -27 0 -28 5 -26" fill="none" stroke="#DCE3BF" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></g>`;
+};
 
 valley(1600, 600, false);
 valley(800, 640, true);
 
-bend('bend-1', 1600, 470, [[1700, 96], [1460, 104], [1210, 168], [960, 236], [690, 226], [420, 262], [170, 344], [-110, 372]], 128, A, B, () =>
-  put('pine10', 92, 186, 176) + put('pine1', 150, 214, 200) + put('pine4', 206, 206, 124) + put('house-main', 356, 190, 92) + put('palm', 452, 178, 164) + put('bamboo', 580, 150, 118) +
-  reeds(760, 172, 10, 50) + stone(1090, 96, 15) + put('pine12', 1050, 392, 120) + put('pine9', 1100, 414, 158) + put('pine3', 1156, 404, 112) + put('house-terraces', 1290, 350, 84) + put('palm', 1396, 384, 178, true) + put('palm', 1500, 372, 140) + reeds(620, 372, 9, 46) + stone(560, 380, 17) + stone(592, 390, 11, '#A99E87'),
-  () => paddy(760, 80, 170, 34) + path([[356, 190], [300, 214], [262, 250]]) + path([[1290, 350], [1240, 330], [1190, 262]]) + paddy(1330, 428, 150, 26, '#DCE3BF'),
-);
-bend('bend-1-s', 800, 470, [[900, 84], [700, 110], [520, 200], [330, 246], [150, 330], [-110, 360]], 118, A, B, () =>
-  put('pine10', 50, 206, 166) + put('pine1', 104, 230, 186) + put('house-main', 226, 168, 88) + put('palm', 330, 150, 150) + put('pine9', 560, 420, 150) + put('pine3', 612, 408, 108) + put('palm', 730, 384, 180, true) + reeds(420, 392, 9, 48) + stone(340, 410, 16),
-);
-bend('bend-2', 1600, 470, [[-110, 88], [150, 104], [400, 184], [660, 244], [930, 226], [1190, 252], [1430, 344], [1710, 380]], 128, B, C, () =>
-  put('palm', 1130, 176, 176) + put('palm', 1206, 158, 138, true) + put('house-mid-left', 1310, 188, 82) + put('pine11', 1430, 214, 172) + put('pine2', 1486, 236, 196) + put('pine0', 1540, 222, 130) + reeds(700, 172, 10, 52) + stone(560, 92, 16) + stone(592, 100, 10, '#A99E87') +
-  put('bamboo', 236, 376, 150) + put('house-upper', 398, 372, 74) + put('pine5', 90, 392, 140) + put('pine7', 138, 412, 112) + reeds(900, 366, 10, 50) + stone(1010, 392, 18),
-  () => paddy(900, 92, 170, 36, '#DCE3BF') + path([[1310, 188], [1260, 210], [1220, 250]]) + paddy(640, 402, 140, 30, '#D5DAB4') + path([[398, 372], [440, 330], [470, 280]]),
-);
-bend('bend-2-s', 800, 470, [[-110, 84], [110, 112], [290, 208], [480, 246], [650, 330], [910, 366]], 118, B, C, () =>
-  put('palm', 470, 150, 160) + put('house-mid-left', 580, 176, 82) + put('pine11', 690, 214, 168) + put('pine2', 744, 236, 190) + put('bamboo', 120, 394, 150) + put('house-upper', 262, 402, 74) + reeds(420, 398, 9, 48) + stone(500, 414, 16),
-);
-bend('bend-3', 1600, 470, [[1700, 92], [1430, 112], [1200, 196], [930, 238], [650, 214], [400, 272], [160, 350], [-110, 372]], 128, C, D, () =>
-  put('pine6', 110, 196, 170) + put('pine10', 168, 222, 204) + put('pine12', 226, 206, 136) + put('pine5', 330, 186, 128) + put('bamboo', 470, 168, 140) + reeds(860, 168, 10, 52) + stone(980, 118, 16) +
-  put('palm', 1240, 392, 186) + put('palm', 1310, 372, 142, true) + put('house-lower-right', 1090, 380, 86) + put('pine8', 1440, 398, 150) + put('pine4', 1492, 410, 112) + reeds(700, 366, 9, 46) + stone(600, 388, 17) + stone(632, 398, 11, '#A99E87'),
-  () => paddy(700, 92, 170, 34, '#D5DAB4') + path([[1090, 380], [1050, 330], [1010, 270]]) + paddy(880, 416, 120, 26, '#E4E9CB'),
-);
-bend('bend-3-s', 800, 470, [[900, 84], [690, 116], [510, 206], [330, 244], [140, 334], [-110, 362]], 118, C, D, () =>
-  put('pine6', 48, 196, 160) + put('pine10', 104, 222, 192) + put('bamboo', 250, 156, 136) + put('palm', 640, 408, 180) + put('house-lower-right', 520, 404, 84) + put('pine8', 746, 414, 140) + reeds(400, 396, 9, 48) + stone(310, 414, 16),
-);
+const pool = (lo, hi, c, r) => (t) => lo + (hi - lo) * Math.exp(-(((t - c) / r) ** 2));
+
+// Home, 1: a carabao having its bath.
+bend('carabao', 1600, 320, [[1720, 86], [1500, 94], [1240, 130], [940, 176], [620, 188], [260, 226], [-110, 244]], pool(96, 196, 0.48, 0.22), A, B, {
+  moment: 'carabao', at: [936, 250, 0.98],
+  deco: () => put('palm', 300, 158, 150) + bush(372, 164, 0.8) + reeds(660, 116, 9, 42) + stone(1190, 218, 16) + stone(1222, 226, 10, '#A99E87') + bush(1440, 208, 1) + put('pine9', 1506, 246, 150) + put('pine3', 1550, 258, 112),
+});
+bend('carabao-s', 800, 340, [[900, 88], [700, 102], [520, 156], [380, 190], [170, 232], [-110, 254]], pool(100, 210, 0.52, 0.24), A, B, {
+  moment: 'carabao', at: [420, 268, 1.16],
+  deco: () => put('palm', 110, 160, 140) + bush(172, 164, 0.8) + reeds(690, 214, 9, 44) + bush(738, 226, 0.9),
+});
+// Home, 2: children on a raft. The raft is what sails, so the banks stay quiet.
+bend('raft', 1600, 320, [[-110, 90], [170, 102], [450, 144], [760, 190], [1080, 188], [1380, 218], [1710, 240]], 118, B, C, {
+  deco: () => put('bamboo', 206, 286, 168) + put('bamboo', 286, 300, 122) + bush(352, 300, 0.8, '#778764') + lily(640, 142, 1, true) + lily(690, 152, 0.8, false) + lily(1180, 234, 1, false) + lily(1226, 244, 1.1, true) + reeds(980, 116, 10, 46) + bush(1330, 128, 1.05) + stone(1254, 134, 15),
+});
+bend('raft-s', 800, 340, [[-110, 92], [110, 112], [300, 174], [500, 202], [660, 230], [910, 256]], 122, B, C, {
+  deco: () => put('bamboo', 92, 316, 164) + bush(150, 320, 0.8, '#778764') + lily(250, 122, 1, true) + lily(620, 286, 1, true) + lily(668, 294, 0.8, false) + bush(660, 128, 1) + stone(590, 132, 14),
+});
+// Home, 3: the net, and the one that got away.
+bend('net', 1600, 320, [[1720, 86], [1400, 96], [1050, 134], [680, 178], [380, 186], [120, 226], [-120, 240]], pool(98, 190, 0.62, 0.26), C, D, {
+  moment: 'net', at: [666, 266, 0.98],
+  deco: () => put('pine6', 90, 150, 132) + put('pine10', 136, 168, 158) + put('pine12', 182, 160, 104) + stone(300, 124, 15) + reeds(344, 118, 9, 44) + bush(1190, 218, 1.05) + reeds(1106, 232, 10, 46) + stone(1276, 222, 14),
+});
+bend('net-s', 800, 340, [[900, 90], [690, 108], [520, 162], [360, 190], [160, 230], [-110, 252]], pool(104, 210, 0.52, 0.28), C, D, {
+  moment: 'net', at: [410, 282, 1.12],
+  deco: () => put('pine6', 40, 154, 128) + put('pine10', 84, 170, 150) + bush(716, 262, 1) + reeds(654, 274, 9, 42),
+});
+// Lab, 1: one cloud, one field, one scarecrow. Ducks go by.
+bend('rain', 1600, 330, [[1720, 172], [1420, 196], [1080, 240], [720, 270], [400, 262], [140, 212], [-120, 186]], 92, A, B, {
+  moment: 'rain', at: [630, 224, 0.72],
+  under: () => paddy(330, 140, 120, 25) + paddy(940, 142, 140, 27),
+  deco: () => bush(176, 138, 0.9) + stone(1130, 160, 15) + stone(1160, 168, 10, '#A99E87') + reeds(1330, 276, 10, 44) + put('pine11', 1380, 142, 118) + put('pine2', 1422, 156, 140),
+});
+bend('rain-s', 800, 350, [[900, 200], [690, 246], [480, 286], [280, 282], [90, 230], [-110, 210]], 90, A, B, {
+  moment: 'rain', at: [404, 240, 0.76],
+  under: () => paddy(112, 146, 92, 24) + paddy(700, 158, 96, 24),
+  deco: () => bush(60, 106, 0.7) + stone(630, 214, 13),
+});
+// Lab, 2: laundry day, with a goat. A lost slipper has found a captain.
+bend('laundry', 1600, 330, [[-110, 66], [180, 58], [480, 82], [800, 72], [1120, 88], [1420, 70], [1710, 92]], 86, B, C, {
+  moment: 'laundry', at: [990, 322, 0.8],
+  deco: () => bush(560, 250, 1) + stone(632, 256, 15) + reeds(420, 164, 9, 42) + put('bamboo', 330, 298, 130) + reeds(1344, 184, 9, 40) + stone(1420, 246, 13),
+});
+bend('laundry-s', 800, 360, [[-110, 70], [100, 62], [290, 86], [500, 76], [690, 92], [910, 80]], 92, B, C, {
+  moment: 'laundry', at: [404, 348, 1.04],
+  deco: () => stone(80, 176, 13) + reeds(740, 176, 9, 40),
+});
+// Lab, 3: gone fishing. A paper boat goes by.
+bend('nap', 1600, 340, [[1710, 204], [1360, 240], [1010, 272], [690, 280], [380, 252], [130, 210], [-110, 194]], 92, C, D, {
+  moment: 'nap', at: [690, 285, 0.8],
+  deco: () => bush(410, 182, 1.05) + stone(1050, 194, 15) + stone(1080, 202, 10, '#A99E87') + reeds(1136, 198, 10, 46) + bush(1330, 168, 0.9, '#778764') + reeds(110, 262, 9, 42),
+});
+bend('nap-s', 800, 370, [[900, 246], [690, 284], [480, 316], [280, 300], [90, 252], [-110, 234]], 90, C, D, {
+  moment: 'nap', at: [404, 321, 0.92],
+  deco: () => bush(56, 198, 0.8) + stone(742, 216, 12),
+});
+
+/* ---------- the moments ---------- */
+mkdirSync('src/components/moments', { recursive: true });
+for (const [name, m] of Object.entries(MOMENTS)) {
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.x ?? 0} ${m.y ?? 0} ${m.w} ${m.h}" width="${m.w}" height="${m.h}">${m.svg}</svg>\n`;
+  writeFileSync(`src/components/moments/${name}.svg`, out.replace(/(\d+\.\d{2})\d+/g, '$1'));
+  console.log('moment', name, (out.length / 1024).toFixed(0) + ' KB');
+}
 
 /** A field's torn end, lying over the cream page: the last one on the trail, and a case study's. */
 for (const [n, W, tone] of [['torn', 1600, D], ['torn-s', 800, D], ['torn-a', 1600, A], ['torn-a-s', 800, A]]) {
@@ -356,6 +344,18 @@ for (const [n, W, H, g, small] of [['skyline', 1600, 240, 172, false], ['skyline
   (small ? [[22, 0.9], [62, 1.2], [104, 0.84], [700, 0.8], [742, 1.14], [782, 0.9]] : [[26, 0.96], [72, 1.24], [120, 0.86], [168, 1.06], [520, 0.62], [556, 0.8], [596, 0.6], [1470, 0.8], [1514, 1.16], [1560, 0.92]]).forEach(([x, k], i) => (s += put(`pine${[1, 3, 10, 6, 11, 9, 2, 12][i % 8]}`, x, g + 30 + (i % 3) * 5, 124 * k, i % 2 === 1)));
   const top = Array.from({ length: 6 }, (_, i) => [-40 + ((W + 80) * i) / 5, g + 14 + Math.sin(i * 1.9) * 12]);
   s += sheet(`${curve(top)}L${W + 40} ${H + 30}L-40 ${H + 30}Z`, A, { edge: '#F5F4DA', up: true });
+  write(n, W, H, s);
+}
+
+/** A thin strip of the same hills with a torn lower edge, for the top of the resume page. */
+for (const [n, W, H, small] of [['strip', 1600, 150, false], ['strip-s', 800, 130, true]]) {
+  reseed(small ? 23 : 37);
+  const g = H - 58;
+  let s = sheet(hills(g - 12, small ? 44 : 54, small ? 230 : 330, g + 28, W), '#C3CDB4', { up: true }) + sheet(hills(g + 6, small ? 32 : 38, small ? 170 : 240, g + 28, W), '#A4B48C', { up: true });
+  (small ? [[30, 0.5], [56, 0.66], [84, 0.46], [716, 0.52], [744, 0.68], [772, 0.48]] : [[36, 0.5], [66, 0.7], [98, 0.5], [128, 0.58], [1476, 0.5], [1508, 0.72], [1540, 0.54], [1572, 0.6]]).forEach(([x, k], i) => (s += put(`pine${[1, 3, 10, 6, 11, 9, 2, 12][i % 8]}`, x, g + 20 + (i % 3) * 3, 124 * k, i % 2 === 1)));
+  const top = Array.from({ length: 6 }, (_, i) => [-40 + ((W + 80) * i) / 5, g + 12 + Math.sin(i * 1.9) * 6]);
+  s += sheet(`${curve(top)}L${W + 40} ${H - 24}${tear(W, H - 20, small ? 47 : 59)}Z`, A, { tint: '#3E2C20', edge: '#F5F4DA' });
+  s += put('palm', small ? 560 : 1180, g + 22, small ? 62 : 74) + put('palm', small ? 586 : 1212, g + 26, small ? 50 : 60, true);
   write(n, W, H, s);
 }
 
@@ -379,4 +379,4 @@ function hillside(name, W, H, rows, small) {
 hillside('hillside', 1600, 760, [230, 470, 700], false);
 hillside('hillside-s', 800, 2000, [210, 660, 1110, 1560], true);
 
-writeFileSync('src/data/river.json', JSON.stringify(routes, null, 1) + '\n');
+writeFileSync('src/data/river.json', JSON.stringify({ routes, place }) + '\n');

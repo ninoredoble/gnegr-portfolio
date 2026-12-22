@@ -1,5 +1,6 @@
 /* Mindanao additions for the KIRIGAMI scene (MIT, Famanias). Additive only:
-   nothing in the original scene is removed or recoloured. Each piece is
+   nothing in the original scene is removed or recoloured here (the bamboo arko that
+   replaces its torii is built in, by scripts/extract-kirigami.mjs). Each piece is
    appended inside an existing depth layer so it inherits that layer's
    unfold, parallax and fold animation. Colours come from the scene. */
 (function () {

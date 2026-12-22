@@ -1,5 +1,6 @@
 // Extracts the KIRIGAMI scene (openlanding.page, MIT, © 2026 Famanias) into src/kirigami/.
-// The art is copied byte for byte; the engine gets three small, checked patches.
+// The art is copied byte for byte except for one piece: the torii becomes a bamboo arko
+// (scripts/arko.mjs). The engine gets a few small, checked patches.
 //
 //   npm run kirigami -- <path to kirigami.html>
 //
@@ -13,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARKO } from './arko.mjs';
 
 const src = process.argv[2];
 if (!src) {
@@ -28,7 +30,8 @@ const lic = html.match(/<!-- openlanding\.page:license\s*([\s\S]*?)-->/);
 if (!lic) throw new Error('MIT notice not found');
 writeFileSync(join(out, 'LICENSE.md'),
   '# KIRIGAMI scene licence\n\nThe hero scene is adapted from KIRIGAMI on openlanding.page.\n' +
-  'Our changes: three engine patches (see scripts/extract-kirigami.mjs) and the Mindanao additions in public/kirigami/mindanao.js.\n\n```\n' +
+  'Our changes: small engine patches (see scripts/extract-kirigami.mjs), a bamboo arko in place of the torii (scripts/arko.mjs),\n' +
+  'and the Mindanao additions in public/kirigami/mindanao.js.\n\n```\n' +
   lic[1].trim() + '\n```\n');
 
 // --- markup --------------------------------------------------------------
@@ -48,6 +51,14 @@ scene = scene.slice(0, ctl) + '</main>';
 const tabbable = (scene.match(/tabindex="0"/g) ?? []).length;
 if (tabbable === 0) throw new Error('expected tabbable clouds/houses in the scene markup');
 scene = scene.replaceAll('tabindex="0"', 'tabindex="-1"');
+// The gate: same group, same place and ground shadow, our own art inside.
+const gate = { open: '<g id="kirigami-torii-position" transform="translate(836, 526)"><g id="kirigami-torii-gate">', close: '</g></g></g><g data-depth-layer="5"' };
+const g0 = scene.indexOf(gate.open);
+const g1 = scene.indexOf(gate.close, g0);
+if (g0 < 0 || g1 < 0 || scene.split('torii gate').length !== 2) throw new Error('torii not found in the scene markup');
+scene = scene.slice(0, g0) + `<g id="kirigami-arko-position" transform="translate(836, 526)"><g id="kirigami-arko">${ARKO}` + scene.slice(g1);
+scene = scene.replace('torii gate', 'bamboo arch');
+if (/torii/i.test(scene)) throw new Error('torii left in the scene markup');
 writeFileSync(join(out, 'scene.html'), scene);
 
 // --- engine --------------------------------------------------------------
@@ -93,6 +104,16 @@ patch('house tabindex', 'tabIndex:t?0:void 0', 'tabIndex:t?-1:void 0');
 patch('stable camera on scroll',
   '(0,Te.useEffect)(()=>{let E=()=>{let F=Dc(window.innerWidth,window.innerHeight);C(F),L?.(F)};',
   '(0,Te.useEffect)(()=>{let W0=0,H0=0,E=()=>{let w=window.innerWidth,hh=window.innerHeight;if(w===W0&&Math.abs(hh-H0)<hh*.25)return;W0=w,H0=hh;let F=Dc(w,hh);C(F),L?.(F)};');
+
+// 7. The gate's component draws the same arko as the markup above, so hydrating changes nothing.
+//    It keeps the template's ref, so it still folds with its layer.
+const c0 = js.indexOf('var Yx=({toriiRef:e,shadowsEnabled:a})=>');
+const c1 = js.indexOf(';var Mu=', c0);
+if (c0 < 0 || c1 < 0) throw new Error('torii component not found');
+js = js.slice(0, c0) +
+  `var Yx=({toriiRef:e})=>m("g",{id:"kirigami-arko-position",transform:"translate(836, 526)",children:m("g",{ref:e,id:"kirigami-arko",dangerouslySetInnerHTML:{__html:${JSON.stringify(ARKO)}}})})` +
+  js.slice(c1);
+patch('scene label', 'torii gate', 'bamboo arch');
 
 const pub = join(out, '..', '..', 'public', 'kirigami');
 mkdirSync(pub, { recursive: true });

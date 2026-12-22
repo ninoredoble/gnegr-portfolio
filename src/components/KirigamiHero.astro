@@ -92,6 +92,14 @@ const [first, ...rest] = name.split(' ');
   .kirigami-svg-root {
     display: block;
   }
+  /* Without JavaScript the scene can't switch to its phone camera, so it fills the screen and
+     crops to the middle of the valley instead. */
+  @media (max-width: 700px) {
+    html:not(.js) :is(.kirigami-stage, .kirigami-viewport, .kirigami-svg-root) {
+      width: 100%;
+      height: 100%;
+    }
+  }
   /* First load: the whole drawing fades up and settles a few pixels. Only the stage moves
      (opacity and transform on one box), so the SVG is painted once, not on every frame. */
   .kirigami-stage {

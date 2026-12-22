@@ -691,6 +691,17 @@ const nextFigure = FIGURES.find((f) => f.id === next.id) ?? { kivora: { src: kiv
     /* it stands up out of the card */
     margin-top: clamp(-60px, -4vw, -24px);
   }
+  @media (max-width: 480px) {
+    .next a {
+      gap: 12px;
+    }
+    /* a wide figure gives way to the name */
+    .next .fig :global(img) {
+      height: auto;
+      max-width: 32vw;
+      max-height: 120px;
+    }
+  }
   .next a:hover .name {
     transform: translateX(8px);
   }

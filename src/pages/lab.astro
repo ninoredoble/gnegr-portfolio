@@ -11,9 +11,9 @@ const work = await getCollection('work');
 const get = (id: string) => work.find((w) => w.id === id)!;
 // Down the hill in this order: one big, then in pairs. Each group stands on its own field.
 const FIELDS = [
-  { ground: '#dedeb8', ids: ['tao-po'], after: 'bend-1' },
-  { ground: '#d3d9b2', ids: ['tugnaw', 'sampay'], after: 'bend-2' },
-  { ground: '#c7cea7', ids: ['the-long-ride', 'habi'], after: 'bend-3' },
+  { ground: '#dedeb8', ids: ['tao-po'], after: 'rain' },
+  { ground: '#d3d9b2', ids: ['tugnaw', 'sampay'], after: 'laundry' },
+  { ground: '#c7cea7', ids: ['the-long-ride', 'habi'], after: 'nap' },
   { ground: '#d5dab4', ids: ['cagayan-basin-corridor', 'brownout'] },
 ] as const;
 ---
@@ -122,7 +122,7 @@ const FIELDS = [
   }
   .fields :global(.between) {
     z-index: 1;
-    margin-block: calc(-1 * clamp(10px, 2vw, 34px));
+    margin-block: calc(-1 * clamp(10px, 1.8vw, 30px));
   }
   .in {
     position: relative;

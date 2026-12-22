@@ -1,9 +1,9 @@
 ---
 // Selected Work, down the hero's river: each project stands on the bank as a pop-up spread, the
-// first one biggest, with a bend of the river between one and the next.
+// first one biggest, with a short bend of the river between one and the next.
 import type { CollectionEntry } from 'astro:content';
 import PopUp from './PopUp.astro';
-import Bend from './Bend.astro';
+import Bend, { type Gap } from './Bend.astro';
 
 interface Props {
   items: CollectionEntry<'work'>[];
@@ -18,6 +18,7 @@ const label: Record<CollectionEntry<'work'>['data']['kind'], string> = {
   study: 'Study',
 };
 const GROUND = ['#dedeb8', '#d3d9b2', '#c7cea7', '#d5dab4'];
+const GAPS: Gap[] = ['carabao', 'raft', 'net'];
 /** The links worth having next to the case study, in the project's own words where it has them. */
 const extras = (w: CollectionEntry<'work'>) => {
   const d = w.data;
@@ -61,7 +62,7 @@ const extras = (w: CollectionEntry<'work'>) => {
             </article>
           </div>
         </div>
-        {i < items.length - 1 && <Bend name={`bend-${i + 1}` as 'bend-1'} class="between" />}
+        {i < items.length - 1 && <Bend name={GAPS[i % GAPS.length]} class="between" />}
       </>
     ))
   }
@@ -86,7 +87,7 @@ const extras = (w: CollectionEntry<'work'>) => {
   }
   .trail :global(.between) {
     z-index: 1;
-    margin-block: calc(-1 * clamp(20px, 3.4vw, 60px));
+    margin-block: calc(-1 * clamp(14px, 2.4vw, 40px));
   }
   /* The hills rise straight out of the cream page; "Selected work" starts in the near field. */
   .trail :global(.valley) {
@@ -242,7 +243,7 @@ const extras = (w: CollectionEntry<'work'>) => {
       padding-bottom: 14px;
     }
     .trail :global(.between) {
-      margin-block: -2px;
+      margin-block: -6px;
     }
   }
 </style>

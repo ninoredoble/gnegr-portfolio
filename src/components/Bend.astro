@@ -1,42 +1,89 @@
 ---
-// One bend of the hero's river, drawn once as an <img> (scripts/build-paper-land.mjs), with the
-// vinta sailing along it as the page scrolls. The loops between bends run off the page's edge.
-import routes from '../data/river.json';
+// A bend of the hero's river (scripts/build-paper-land.mjs). `valley` opens Selected Work. The rest
+// each fill one gap between projects, with one small moment of their own on the bank or in the
+// water, and most have something sailing past as the page scrolls. The drawing under it all is an
+// <img>; only the parts that move are inline.
+import { routes, place } from '../data/river.json';
 import Ornament from './Ornament.astro';
+import carabao from './moments/carabao.svg?raw';
+import net from './moments/net.svg?raw';
+import rain from './moments/rain.svg?raw';
+import laundry from './moments/laundry.svg?raw';
+import nap from './moments/nap.svg?raw';
+import raft from './moments/raft.svg?raw';
+import ducks from './moments/ducks.svg?raw';
+import slipper from './moments/slipper.svg?raw';
+import paperboat from './moments/paperboat.svg?raw';
 
+export type Gap = 'carabao' | 'raft' | 'net' | 'rain' | 'laundry' | 'nap';
 interface Props {
-  name: 'valley' | 'bend-1' | 'bend-2' | 'bend-3';
+  name: 'valley' | Gap;
   class?: string;
 }
+interface Drawing {
+  wide: [number, number];
+  small: [number, number];
+  moment?: string;
+  /** What sails past: its drawing (the vinta when there is none) and its width on a wide and a small screen. */
+  boat?: { svg?: string; w: string; s: string };
+}
+const DRAWINGS: Record<Props['name'], Drawing> = {
+  valley: { wide: [1600, 600], small: [800, 640], boat: { w: 'clamp(64px, 7cqw, 116px)', s: '66px' } },
+  carabao: { wide: [1600, 320], small: [800, 340], moment: carabao },
+  raft: { wide: [1600, 320], small: [800, 340], boat: { svg: raft, w: 'max(15.6cqw, 150px)', s: '39cqw' } },
+  net: { wide: [1600, 320], small: [800, 340], moment: net },
+  rain: { wide: [1600, 330], small: [800, 350], moment: rain, boat: { svg: ducks, w: 'max(10cqw, 96px)', s: '25cqw' } },
+  laundry: { wide: [1600, 330], small: [800, 360], moment: laundry, boat: { svg: slipper, w: 'max(5.4cqw, 52px)', s: '14cqw' } },
+  nap: { wide: [1600, 340], small: [800, 370], moment: nap, boat: { svg: paperboat, w: 'max(5.4cqw, 52px)', s: '13cqw' } },
+};
 const { name, class: cls } = Astro.props;
-const size = name === 'valley' ? { wide: [1600, 600], small: [800, 640] } : { wide: [1600, 470], small: [800, 470] };
-const all = routes as unknown as Record<string, [number, number][]>;
+const { wide, small, moment, boat } = DRAWINGS[name];
+
+type Route = [number, number][];
+const all = routes as unknown as Record<string, Route>;
+const spots = place as unknown as Record<string, [number, number, number]>;
 // The route as a chain of straight hops between points on the water, in % of the drawing.
-const frames = (r: [number, number][]) => r.map(([x, y], i) => `${((i / (r.length - 1)) * 100).toFixed(1)}%{translate:${x}cqw ${y}cqh}`).join('');
-const css = `@keyframes sail-${name}{${frames(all[name])}}@keyframes sail-${name}-s{${frames(all[`${name}-s`])}}`;
-const rest = (r: [number, number][]) => r[Math.floor(r.length * 0.55)];
-const [rx, ry] = rest(all[name]);
-const [sx, sy] = rest(all[`${name}-s`]);
+const frames = (r: Route) => r.map(([x, y], i) => `${((i / (r.length - 1)) * 100).toFixed(1)}%{translate:${x}cqw ${y}cqh}`).join('');
+const css = boat ? `@keyframes sail-${name}{${frames(all[name])}}@keyframes sail-${name}-s{${frames(all[`${name}-s`])}}` : '';
+// Where it waits when nothing scrolls it along: clear of whatever the moment is.
+const rest = (r: Route) => r[Math.floor(r.length * (moment ? 0.82 : 0.55))];
 const leftward = all[name][0][0] > all[name].at(-1)![0];
+const vars = [`--wide:${wide.join('/')}`, `--small:${small.join('/')}`];
+if (boat) {
+  const [rx, ry] = rest(all[name]);
+  const [sx, sy] = rest(all[`${name}-s`]);
+  vars.push(`--sail:sail-${name}`, `--sail-s:sail-${name}-s`, `--rx:${rx}cqw`, `--ry:${ry}cqh`, `--sx:${sx}cqw`, `--sy:${sy}cqh`, `--bw:${boat.w}`, `--bs:${boat.s}`);
+}
+if (moment) {
+  const at = (p: string, [x, y, w]: [number, number, number]) => [`--${p}x:${x}%`, `--${p}y:${y}%`, `--${p}w:${w}%`];
+  vars.push(...at('m', spots[name]), ...at('n', spots[`${name}-s`]));
+}
 ---
 
-<div class:list={['bend', cls]} aria-hidden="true" style={`--sail:sail-${name};--sail-s:sail-${name}-s;--rx:${rx}cqw;--ry:${ry}cqh;--sx:${sx}cqw;--sy:${sy}cqh;--wide:${size.wide.join('/')};--small:${size.small.join('/')}`}>
+<div class:list={['bend', name, cls]} aria-hidden="true" style={vars.join(';')}>
   <picture>
     <source media="(max-width: 700px)" srcset={`/img/paper/${name}-s.svg`} />
-    <img src={`/img/paper/${name}.svg`} alt="" width={size.wide[0]} height={size.wide[1]} loading="lazy" decoding="async" />
+    <img src={`/img/paper/${name}.svg`} alt="" width={wide[0]} height={wide[1]} loading="lazy" decoding="async" />
   </picture>
-  <div class="boat"><div class:list={['tack', { leftward }]} data-rest><Ornament kind="vinta" /></div></div>
+  {boat && (
+    <div class="boat">
+      <div class:list={['tack', { leftward }]} data-rest>
+        {boat.svg ? <Fragment set:html={boat.svg} /> : <Ornament kind="vinta" />}
+      </div>
+    </div>
+  )}
+  {moment && <div class="moment" data-rest set:html={moment} />}
 </div>
 <script>
   import '../scripts/rest';
 </script>
-<style is:inline set:html={css}></style>
+{css && <style is:inline set:html={css}></style>}
 
 <style>
+  /* Keyframe names are global, so these carry the component's own prefix. */
   .bend {
     position: relative;
     width: 100%;
-    /* at least 960px wide on mid-size screens, so houses never shrink to specks */
     aspect-ratio: var(--wide);
     container-type: size;
     view-timeline: --bend block;
@@ -54,7 +101,7 @@ const leftward = all[name][0][0] > all[name].at(-1)![0];
     position: absolute;
     left: 0;
     top: 0;
-    width: clamp(64px, 7cqw, 116px);
+    width: var(--bw);
     translate: var(--rx) var(--ry);
   }
   /* The boat's waterline sits on the route. */
@@ -64,26 +111,125 @@ const leftward = all[name][0][0] > all[name].at(-1)![0];
   .tack.leftward {
     transform: translate(-50%, -84%) scaleX(-1);
   }
-  .tack :global(svg) {
+  .moment {
+    position: absolute;
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+  }
+  .tack :global(svg),
+  .moment :global(svg) {
     display: block;
     width: 100%;
     height: auto;
+  }
+  .moment :global(svg) {
+    overflow: visible;
   }
   @media (max-width: 700px) {
     .bend {
       aspect-ratio: var(--small);
     }
     .boat {
-      width: 66px;
+      width: var(--bs);
       translate: var(--sx) var(--sy);
     }
+    .moment {
+      left: var(--nx);
+      top: var(--ny);
+      width: var(--nw);
+    }
   }
+
   @media (prefers-reduced-motion: no-preference) {
     .tack :global(svg) {
       transform-origin: 50% 90%;
-      animation: bob 3.6s ease-in-out infinite;
+      animation: gap-bob 3.6s ease-in-out infinite;
     }
-    .tack:global(.resting) :global(svg) {
+    .raft .tack :global(svg) {
+      animation: gap-bob-low 5s ease-in-out infinite;
+    }
+    .rain .tack :global(svg) {
+      animation: none;
+    }
+    .bend :global([class^='m-']) {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: 4s ease-in-out infinite alternate;
+    }
+    .bend :global(.m-nod) {
+      animation-name: gap-nod;
+      animation-duration: 2.6s;
+    }
+    .bend :global(.m-tail) {
+      transform-origin: 0 20%;
+      animation-name: gap-swish;
+      animation-duration: 1.7s;
+    }
+    .bend :global(.m-bubbles) {
+      animation: gap-rise 3.4s ease-out infinite;
+    }
+    .bend :global(.m-pole) {
+      transform-origin: 50% 40%;
+      animation-name: gap-punt;
+      animation-duration: 2.8s;
+    }
+    .bend :global(.m-net) {
+      transform-origin: 0 20%;
+      animation-name: gap-billow;
+      animation-duration: 2.4s;
+    }
+    .bend :global(.m-leap) {
+      transform-origin: 50% 50%;
+      animation-name: gap-leap;
+      animation-duration: 1.5s;
+    }
+    .bend :global(.m-fin) {
+      transform-origin: 100% 50%;
+      animation-name: gap-swish;
+      animation-duration: 0.45s;
+    }
+    /* One dash and its gap, so the loop has no seam. */
+    .bend :global(.m-rain) {
+      animation: gap-fall 0.95s linear infinite;
+    }
+    .bend :global(.m-rings) {
+      animation-name: gap-ring;
+      animation-duration: 0.95s;
+    }
+    .bend :global(.m-cloud) {
+      animation-name: gap-drift;
+      animation-duration: 6s;
+    }
+    .bend :global(.m-breeze) {
+      transform-origin: 50% 0;
+      animation-name: gap-breeze;
+      animation-duration: 2.7s;
+    }
+    .bend :global(.m-chew) {
+      animation-name: gap-chew;
+      animation-duration: 0.42s;
+    }
+    /* The ropes stay tied; what hangs from them swings. */
+    .bend :global(.m-hammock) {
+      transform-origin: 50% 20%;
+      animation-name: gap-swing;
+      animation-duration: 3.4s;
+    }
+    .bend :global(.m-bob) {
+      animation-name: gap-float;
+      animation-duration: 1.4s;
+    }
+    .bend :global(.m-duck) {
+      animation-name: gap-paddle;
+      animation-duration: 0.9s;
+      animation-delay: calc(var(--k, 0) * -0.35s);
+    }
+    .bend :global(.m-bobbing) {
+      animation: gap-bob 3.2s ease-in-out infinite;
+    }
+    .bend [data-rest].resting :global(svg),
+    .bend [data-rest].resting :global([class^='m-']) {
       animation-play-state: paused;
     }
     @supports (animation-timeline: view()) {
@@ -99,13 +245,138 @@ const leftward = all[name][0][0] > all[name].at(-1)![0];
       }
     }
   }
-  @keyframes bob {
+  @keyframes gap-bob {
     0%,
     100% {
       rotate: -1.4deg;
     }
     50% {
       rotate: 1.8deg;
+    }
+  }
+  @keyframes gap-bob-low {
+    0%,
+    100% {
+      rotate: -0.7deg;
+    }
+    50% {
+      rotate: 0.8deg;
+    }
+  }
+  @keyframes gap-nod {
+    from {
+      rotate: -1.6deg;
+    }
+    to {
+      rotate: 1.8deg;
+    }
+  }
+  @keyframes gap-swish {
+    from {
+      rotate: -13deg;
+    }
+    to {
+      rotate: 13deg;
+    }
+  }
+  @keyframes gap-rise {
+    0% {
+      translate: 0 3px;
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 -7px;
+      opacity: 0;
+    }
+  }
+  @keyframes gap-punt {
+    from {
+      rotate: -1.6deg;
+    }
+    to {
+      rotate: 2deg;
+    }
+  }
+  @keyframes gap-billow {
+    from {
+      scale: 0.985 0.97;
+    }
+    to {
+      scale: 1.01 1.02;
+    }
+  }
+  @keyframes gap-leap {
+    from {
+      translate: 0 3px;
+      rotate: -4deg;
+    }
+    to {
+      translate: -2px -7px;
+      rotate: 5deg;
+    }
+  }
+  @keyframes gap-fall {
+    to {
+      translate: -1.71px 29.95px;
+    }
+  }
+  @keyframes gap-ring {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes gap-drift {
+    from {
+      translate: -4px 0;
+    }
+    to {
+      translate: 5px 0;
+    }
+  }
+  @keyframes gap-breeze {
+    from {
+      transform: skewX(-2.5deg);
+    }
+    to {
+      transform: skewX(3deg);
+    }
+  }
+  @keyframes gap-chew {
+    from {
+      translate: -0.6px 0;
+    }
+    to {
+      translate: 1px 1.8px;
+    }
+  }
+  @keyframes gap-swing {
+    from {
+      transform: skewX(-2deg);
+    }
+    to {
+      transform: skewX(2.4deg);
+    }
+  }
+  @keyframes gap-float {
+    from {
+      translate: 0 -1.5px;
+    }
+    to {
+      translate: 0 2.5px;
+    }
+  }
+  @keyframes gap-paddle {
+    from {
+      translate: 0 -0.7px;
+    }
+    to {
+      translate: 0.8px 0.9px;
     }
   }
 </style>

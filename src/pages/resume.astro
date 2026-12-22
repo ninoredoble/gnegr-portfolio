@@ -8,6 +8,10 @@ import { RESUME as R } from '../data/resume';
 <Base title="Resume · Niño Redoble" description={R.summary}>
   <script is:inline slot="head">if (location.search.indexOf('preview') > -1) document.documentElement.classList.add('preview');</script>
   <div class="screen-only"><SiteHeader /></div>
+  <picture class="strip screen-only" aria-hidden="true">
+    <source media="(max-width: 700px)" srcset="/img/paper/strip-s.svg" width="800" height="130" />
+    <img src="/img/paper/strip.svg" alt="" width="1600" height="150" />
+  </picture>
   <main id="main" class="wrap resume-wrap">
     <div class="tools screen-only">
       <a class="btn print" href="/resume.pdf" download="Nino-Redoble-Resume.pdf">Download PDF</a>
@@ -137,6 +141,16 @@ import { RESUME as R } from '../data/resume';
 </Base>
 
 <style>
+  /* Web page only: .screen-only keeps the hills out of the PDF and the footer's preview image. */
+  .strip {
+    display: block;
+    margin-top: clamp(-34px, -1.8vw, -6px);
+  }
+  .strip img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
   .resume-wrap {
     padding-bottom: clamp(24px, 4vw, 56px);
   }
