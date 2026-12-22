@@ -11,6 +11,7 @@ export default defineConfig({
   // Retired pages: old links land somewhere useful instead of a 404.
   redirects: {
     '/work/grid-mesh': '/work/brownout/',
+    '/work/webhook-signing': '/work/tao-po/',
     '/lab/light-travel': '/lab/',
     '/lab/sun-at-8n': '/lab/',
     '/lab/field-notes': '/lab/',
