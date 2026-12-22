@@ -16,10 +16,12 @@ cover:
 thumb: ../../assets/work/long-ride/opening.jpg
 shots:
   - src: ../../assets/work/long-ride/sign.jpg
+    after: 2
     alt: "A winding road sign with three possible answers. The same sign stands beside the road ahead of the rider."
     caption: The sign you're asked about also stands by the road ahead.
     wide: true
   - src: ../../assets/work/long-ride/arrival.jpg
+    after: 3
     alt: "The rider in Malaybalay after dark, beside a list of the questions they missed and what each answer was."
     caption: The end of a ride with too many wrong answers. You can practise only the ones you missed.
     wide: true

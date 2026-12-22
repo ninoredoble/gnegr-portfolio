@@ -16,6 +16,7 @@ cover:
 thumb: ../../assets/work/sampay/opening.jpg
 shots:
   - src: ../../assets/work/sampay/rain.jpg
+    after: 2
     alt: "Sampay on a rainy day, with example weather. The bedsheet says: No, not today."
     caption: A wet day, with example weather. The sheet says no and names the next good day.
     wide: true

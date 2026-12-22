@@ -16,10 +16,12 @@ cover:
 thumb: ../../assets/work/tao-po/knock.jpg
 shots:
   - src: ../../assets/work/tao-po/going-in.jpg
+    after: 2
     alt: "The gate is open, the cat is awake, and the tarsier walks in with order 8016. The timeline shows two closed knocks, then one let in."
     caption: Open the gate and the orders go in, in the order they came.
     wide: true
   - src: ../../assets/work/tao-po/proof.jpg
+    after: 3
     alt: "Two lists side by side. Tao Po's notebook shows order 8016 took four knocks, with the time and answer of each. The shop's notebook lists the same three orders."
     caption: The sender and the shop keep separate records, so you can check one against the other.
     wide: true

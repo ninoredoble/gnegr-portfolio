@@ -1,0 +1,78 @@
+---
+// Cloths from the loom on a bamboo pole. The tab brings the next one to the front.
+import { Picture } from 'astro:assets';
+import binakol from '../../assets/scenes/habi/binakol.webp';
+import hablon from '../../assets/scenes/habi/hablon.webp';
+import inaul from '../../assets/scenes/habi/inaul.webp';
+const { eager } = Astro.props;
+const cloths = [hablon, inaul, binakol];
+---
+
+<div class="back">
+  <svg viewBox="0 0 800 420" preserveAspectRatio="none" set:html={`
+    <rect width="800" height="420" fill="#f3e6d2"/>
+    <g fill="#e6d3b6">${Array.from({ length: 11 }, (_, i) => `<rect x="${i * 76 - 6}" y="0" width="38" height="420"/>`).join('')}</g>
+    <g fill="#d9c19c">${Array.from({ length: 11 }, (_, i) => [90, 210, 330].map((y) => `<rect x="${i * 76 - 6 + (((y / 120) | 0) % 2 ? 38 : 0)}" y="${y}" width="38" height="20"/>`).join('')).join('')}</g>`} />
+</div>
+<div class="floor"></div>
+<div class="cut" style="--x:50;--w:84;--z:15;--i:1">
+  <div class="p">
+    <svg viewBox="0 0 840 456" set:html={`
+      <g fill="#fdf6eb"><path d="M52 456L62 0H88L98 456ZM742 456L752 0H778L788 456Z"/><rect x="0" y="22" width="840" height="34" rx="9"/></g>
+      <g fill="#816247"><path d="M59 456L69 6H81L91 456ZM749 456L759 6H771L781 456Z"/></g>
+      <rect x="6" y="28" width="828" height="22" rx="5" fill="#c9a25f"/><rect x="6" y="41" width="828" height="9" rx="4" fill="#ad8545"/>
+      <g fill="#8f6a33">${[150, 300, 452, 606, 720].map((x) => `<rect x="${x}" y="26" width="5" height="26" rx="2"/>`).join('')}</g>`} />
+  </div>
+</div>
+{
+  cloths.map((c, i) => (
+    <div class={`h-c h-c${i}`} style={`--i:${i + 2}`}>
+      <div class="h-in">
+        <Picture src={c} alt="" widths={[229, 458]} sizes="(max-width: 820px) 28vw, 210px" formats={['avif', 'webp']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} />
+      </div>
+    </div>
+  ))
+}
+
+<style is:global>
+  .popup-habi .floor {
+    background: repeating-linear-gradient(90deg, #6b4a33 0 12.1%, #573a27 12.1% 12.5%);
+  }
+  .popup-habi .h-c {
+    position: absolute;
+    left: 50%;
+    top: 0.2cqw;
+    width: 26cqw;
+    margin-left: -13cqw;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .popup-habi .h-in {
+    transform-origin: 50% 0;
+    transition: transform 1.2s var(--ease-out) calc(0.3s + var(--i) * 0.08s);
+  }
+  .popup-habi.shut .h-in {
+    transform: scaleY(0.02);
+  }
+  .popup-habi .h-in img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Three places on the pole: front and centre, right, left. */
+  .popup-habi[data-step='0'] .h-c0,
+  .popup-habi[data-step='1'] .h-c1,
+  .popup-habi[data-step='2'] .h-c2 {
+    transform: translate3d(0, 0, 21cqw);
+  }
+  .popup-habi[data-step='0'] .h-c1,
+  .popup-habi[data-step='1'] .h-c2,
+  .popup-habi[data-step='2'] .h-c0 {
+    transform: translate3d(23.5cqw, 0.4cqw, 15.6cqw) scale(0.9);
+  }
+  .popup-habi[data-step='0'] .h-c2,
+  .popup-habi[data-step='1'] .h-c0,
+  .popup-habi[data-step='2'] .h-c1 {
+    transform: translate3d(-23.5cqw, 0.4cqw, 15.6cqw) scale(0.9);
+  }
+</style>

@@ -16,12 +16,15 @@ cover:
 thumb: ../../assets/work/brownout/opening.jpg
 shots:
   - src: ../../assets/work/brownout/heat.jpg
+    after: 1
     alt: "5:30 pm on the island. One power line glows amber and a yellow note says it is too hot."
     caption: 5:30 pm. One line is carrying too much, so it glows and sags, as real lines do.
   - src: ../../assets/work/brownout/dark.jpg
+    after: 2
     alt: "6:48 pm. Three lines have burnt out and every neighbourhood but the school is dark."
     caption: 6:48 pm, if you do nothing. Three lines are gone and so is the hospital.
   - src: ../../assets/work/brownout/lit.jpg
+    after: 2
     alt: "9 pm. The whole city is lit after one line was cut."
     caption: 9 pm, after the one perfect move. Every home is lit.
     wide: true

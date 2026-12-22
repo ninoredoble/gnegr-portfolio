@@ -14,7 +14,7 @@ interface Props {
 const { class: cls } = Astro.props;
 ---
 
-<div class:list={['ridge', cls]} aria-hidden="true">
+<div class:list={['ridge', cls]} aria-hidden="true" data-rest>
   <div class="box">
     <img class="land" src="/img/paper/footer-landscape.svg" alt="" width="1600" height="520" loading="lazy" decoding="async" />
     <img class="clouds" src="/img/paper/footer-clouds.svg" alt="" width="1600" height="520" loading="lazy" decoding="async" />
@@ -26,7 +26,14 @@ const { class: cls } = Astro.props;
   </div>
 </div>
 
+<script>
+  import '../scripts/rest';
+</script>
+
 <style>
+  .ridge:global(.resting) :global(*) {
+    animation-play-state: paused !important;
+  }
   .ridge {
     position: relative;
     overflow: hidden;

@@ -14,7 +14,7 @@ const { name, tagline, nav } = Astro.props;
 const [first, ...rest] = name.split(' ');
 ---
 
-<section class="hero" aria-label="Introduction" data-dock-sentinel>
+<section class="hero" aria-label="Introduction" data-dock-sentinel data-rest>
   <div id="standalone-root" style="display:contents" set:html={scene} />
 
   <div class="overlay">
@@ -34,6 +34,7 @@ const [first, ...rest] = name.split(' ');
 <script is:inline defer src="/kirigami/kirigami.js"></script>
 <script is:inline defer src="/kirigami/mindanao.js"></script>
 <script>
+  import '../scripts/rest';
   // Reveal the scene once React has hydrated it and the browser has painted it, so it never
   // shows half-drawn. Failsafe: show it after 1.5 s anyway.
   const ready = () => {
@@ -63,6 +64,10 @@ const [first, ...rest] = name.split(' ');
 </script>
 
 <style is:global>
+  /* The eagle, vinta and palms hold still once the hero is off the screen. */
+  .hero.resting :is(.mdn-float, .mdn-sway, .mdn-bob) {
+    animation-play-state: paused;
+  }
   /* The scene's own elements. Its 450 KB template stylesheet is not shipped; these few
      rules replace the utilities its markup used. */
   #standalone-root > main {
@@ -177,6 +182,13 @@ const [first, ...rest] = name.split(' ');
     background: var(--rosewood);
     padding: 10px 14px;
     text-decoration: none;
+    position: relative;
+  }
+  /* 44px to tap, same size to look at */
+  .scroll::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
   }
 
   /* Entrance: the name rises just after the scene has faded in. The animations wait

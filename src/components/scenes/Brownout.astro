@@ -1,0 +1,87 @@
+---
+// The game's island at dusk, on its own sea. The tab cuts the power.
+import { Picture } from 'astro:assets';
+import Cut from './Cut.astro';
+import back from '../../assets/scenes/brownout/back.webp';
+import lit from '../../assets/scenes/brownout/lit.webp';
+import dark from '../../assets/scenes/brownout/dark.webp';
+import sign from '../../assets/scenes/brownout/sign.webp';
+const { eager } = Astro.props;
+---
+
+<div class="back">
+  <Picture src={back} alt="" widths={[750, 1500]} sizes="(max-width: 820px) 80vw, 560px" formats={['avif', 'webp']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} />
+</div>
+<div class="floor"></div>
+<Cut src={dark} x={50} w={70} z={10} i={1} class="b-dark" {eager} />
+<Cut src={lit} x={50} w={70} z={10.3} i={1} shadow={false} class="b-lit" {eager} />
+<Cut src={sign} x={50} w={36} z={27} i={3} class="b-sign" {eager} />
+
+<style is:global>
+  .popup-brownout .back {
+    background: #452b66;
+  }
+  .popup-brownout .floor {
+    background:
+      radial-gradient(3% 1.2% at 14% 30%, #8d79ab 99%, transparent),
+      radial-gradient(4% 1.2% at 82% 22%, #8d79ab 99%, transparent),
+      radial-gradient(3% 1.2% at 70% 78%, #8d79ab 99%, transparent),
+      radial-gradient(4% 1.2% at 24% 82%, #8d79ab 99%, transparent),
+      radial-gradient(2.4% 1.2% at 92% 60%, #8d79ab 99%, transparent),
+      #452b66;
+  }
+  /* The lights go in three flickers, the way a line really drops. */
+  .popup-brownout .b-lit .p {
+    animation: b-on 0.5s linear both;
+  }
+  .popup-brownout[data-step='1'] .b-lit .p {
+    animation: b-off 0.9s linear both;
+  }
+  .popup-brownout .b-sign .p > picture > img {
+    transition: filter 0.2s;
+  }
+  .popup-brownout[data-step='1'] .b-sign .p > picture > img {
+    filter: brightness(0.52) saturate(0.7);
+  }
+  @keyframes b-off {
+    0%,
+    11% {
+      opacity: 1;
+    }
+    12%,
+    20% {
+      opacity: 0.15;
+    }
+    21%,
+    40% {
+      opacity: 0.95;
+    }
+    41%,
+    50% {
+      opacity: 0.1;
+    }
+    51%,
+    62% {
+      opacity: 0.6;
+    }
+    63%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes b-on {
+    0% {
+      opacity: 0;
+    }
+    40%,
+    55% {
+      opacity: 0.9;
+    }
+    60% {
+      opacity: 0.4;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+</style>

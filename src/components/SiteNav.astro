@@ -64,6 +64,7 @@ const { links } = Astro.props;
       clearTimeout(closeTimer);
       menu.hidden = false;
       // next frame so the unfold transition runs from the closed state
+      void menu.offsetHeight;
       requestAnimationFrame(() => menu.classList.add('is-open'));
       btn.setAttribute('aria-expanded', 'true');
       btn.setAttribute('aria-label', 'Close menu');
@@ -121,26 +122,32 @@ const { links } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0 clamp(14px, 2.4vw, 32px);
-    margin: 0;
+    gap: 0 clamp(4px, calc(2.2vw - 12px), 18px);
+    margin: 0 -6px 0 0; /* the last link still ends on the page edge */
     padding: 0;
     list-style: none;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
+  }
+  /* Over the hero the links sit on a strip of cream paper, so they read the same whatever is
+     behind them: clouds, blossoms or sky. */
+  :global(.overlay) .row {
+    margin: 0;
+    padding: 0 clamp(8px, calc(1.8vw - 6px), 18px);
+    background: var(--paper);
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(62 44 32 / 0.24),
+      0 7px 16px rgb(62 44 32 / 0.2);
   }
   .row a {
     display: inline-block;
     color: var(--rosewood);
     text-decoration: none;
-    padding: 14px 2px;
+    padding: 14px 8px;
     pointer-events: auto;
     transition: color 0.2s;
-    /* paper halo keeps the links legible over blossoms and clouds */
-    text-shadow:
-      0 0 6px var(--paper),
-      0 0 12px var(--paper),
-      0 1px 0 var(--paper);
   }
   .row a:hover {
     color: var(--river-ink);
@@ -226,6 +233,10 @@ const { links } = Astro.props;
     transition: clip-path 0.26s cubic-bezier(0.4, 0, 1, 1);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* Closed means gone: its links must not be reachable with Tab while nobody can see them. */
+  .menu[hidden] {
+    display: none;
   }
   .menu.is-open {
     clip-path: inset(0 0 0 0);

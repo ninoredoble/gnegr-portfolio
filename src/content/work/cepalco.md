@@ -16,9 +16,11 @@ cover:
   alt: "The CEPALCO help center home: How can we help?, with search and buttons for service availability, creating a ticket and tracking one."
 shots:
   - src: ../../assets/work/cepalco/submit-ticket.jpg
+    after: 1
     alt: "The support ticket request form: reason, ticket type, subcategory, account number, account name and barangay."
     caption: "Submitting a ticket: each choice narrows the next, so the ticket arrives already sorted."
   - src: ../../assets/work/cepalco/track-ticket.jpg
+    after: 1
     alt: "The track-your-ticket page: search by ticket number or by email."
     caption: "Customers track a ticket by its number or their email, with no account needed."
 sensitive: true

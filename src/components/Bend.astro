@@ -1,0 +1,111 @@
+---
+// One bend of the hero's river, drawn once as an <img> (scripts/build-paper-land.mjs), with the
+// vinta sailing along it as the page scrolls. The loops between bends run off the page's edge.
+import routes from '../data/river.json';
+import Ornament from './Ornament.astro';
+
+interface Props {
+  name: 'valley' | 'bend-1' | 'bend-2' | 'bend-3';
+  class?: string;
+}
+const { name, class: cls } = Astro.props;
+const size = name === 'valley' ? { wide: [1600, 600], small: [800, 640] } : { wide: [1600, 470], small: [800, 470] };
+const all = routes as unknown as Record<string, [number, number][]>;
+// The route as a chain of straight hops between points on the water, in % of the drawing.
+const frames = (r: [number, number][]) => r.map(([x, y], i) => `${((i / (r.length - 1)) * 100).toFixed(1)}%{translate:${x}cqw ${y}cqh}`).join('');
+const css = `@keyframes sail-${name}{${frames(all[name])}}@keyframes sail-${name}-s{${frames(all[`${name}-s`])}}`;
+const rest = (r: [number, number][]) => r[Math.floor(r.length * 0.55)];
+const [rx, ry] = rest(all[name]);
+const [sx, sy] = rest(all[`${name}-s`]);
+const leftward = all[name][0][0] > all[name].at(-1)![0];
+---
+
+<div class:list={['bend', cls]} aria-hidden="true" style={`--sail:sail-${name};--sail-s:sail-${name}-s;--rx:${rx}cqw;--ry:${ry}cqh;--sx:${sx}cqw;--sy:${sy}cqh;--wide:${size.wide.join('/')};--small:${size.small.join('/')}`}>
+  <picture>
+    <source media="(max-width: 700px)" srcset={`/img/paper/${name}-s.svg`} />
+    <img src={`/img/paper/${name}.svg`} alt="" width={size.wide[0]} height={size.wide[1]} loading="lazy" decoding="async" />
+  </picture>
+  <div class="boat"><div class:list={['tack', { leftward }]} data-rest><Ornament kind="vinta" /></div></div>
+</div>
+<script>
+  import '../scripts/rest';
+</script>
+<style is:inline set:html={css}></style>
+
+<style>
+  .bend {
+    position: relative;
+    width: 100%;
+    /* at least 960px wide on mid-size screens, so houses never shrink to specks */
+    aspect-ratio: var(--wide);
+    container-type: size;
+    view-timeline: --bend block;
+    pointer-events: none;
+    overflow: clip;
+  }
+  .bend img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .boat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: clamp(64px, 7cqw, 116px);
+    translate: var(--rx) var(--ry);
+  }
+  /* The boat's waterline sits on the route. */
+  .tack {
+    transform: translate(-50%, -84%);
+  }
+  .tack.leftward {
+    transform: translate(-50%, -84%) scaleX(-1);
+  }
+  .tack :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 700px) {
+    .bend {
+      aspect-ratio: var(--small);
+    }
+    .boat {
+      width: 66px;
+      translate: var(--sx) var(--sy);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tack :global(svg) {
+      transform-origin: 50% 90%;
+      animation: bob 3.6s ease-in-out infinite;
+    }
+    .tack:global(.resting) :global(svg) {
+      animation-play-state: paused;
+    }
+    @supports (animation-timeline: view()) {
+      .boat {
+        animation: var(--sail) linear both;
+        animation-timeline: --bend;
+        animation-range: cover 8% cover 92%;
+      }
+      @media (max-width: 700px) {
+        .boat {
+          animation-name: var(--sail-s);
+        }
+      }
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      rotate: -1.4deg;
+    }
+    50% {
+      rotate: 1.8deg;
+    }
+  }
+</style>

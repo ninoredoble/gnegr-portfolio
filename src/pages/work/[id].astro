@@ -4,9 +4,17 @@ import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import WeaveBand from '../../components/WeaveBand.astro';
+import PopUp from '../../components/PopUp.astro';
+import Print from '../../components/Print.astro';
+import { sceneFor } from '../../components/scenes';
+import { FIGURES } from '../../data/figures';
+import kivoraFigure from '../../assets/scenes/kivora/guest.webp';
+import cepalcoFigure from '../../assets/scenes/cepalco/submit.webp';
+import type { ImageMetadata } from 'astro';
 import { Image, Picture } from 'astro:assets';
 
 export async function getStaticPaths() {
+  const LAB = ['tao-po', 'tugnaw', 'sampay', 'the-long-ride', 'habi', 'cagayan-basin-corridor'];
   const all = await getCollection('work');
   const featured = all.filter((w) => w.data.featured).sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0));
   const lab = all.filter((w) => !w.data.featured && w.data.page);
@@ -15,8 +23,12 @@ export async function getStaticPaths() {
       params: { id: entry.id },
       props: { entry, next: featured[(i + 1) % featured.length], index: i },
     })),
-    // Lab entries with their own page: no number, and "next" leads back to the featured work.
-    ...lab.map((entry) => ({ params: { id: entry.id }, props: { entry, next: featured[0], index: -1 } })),
+    // Lab entries with their own page: "next" goes on to the next one in the Lab's order.
+    ...lab.map((entry) => {
+      const at = LAB.indexOf(entry.id);
+      const next = all.find((w) => w.id === LAB[(at + 1) % LAB.length])!;
+      return { params: { id: entry.id }, props: { entry, next: at < 0 ? featured[0] : next, index: -1 } };
+    }),
   ];
 }
 
@@ -35,26 +47,65 @@ const kindLabel = {
   systems: 'Systems',
   study: 'Study',
 }[d.kind];
+
+// With a pop-up on the first screen, the real screenshots move into the story, each after the
+// section it belongs to (`after` in the entry), or spread evenly when the entry doesn't say.
+const scene = sceneFor(entry.id);
+const html = entry.rendered?.html ?? '';
+const parts = scene ? html.split(/(?=<h2[ >])/).filter((p) => p.trim()) : [];
+type Pic = { src: ImageMetadata; alt: string; caption?: string; after?: number };
+const pics: Pic[] = scene ? [...(d.cover && entry.id !== 'portfolio' ? [{ ...d.cover, after: 1 }] : []), ...(d.shots ?? [])] : [];
+const slots = pics.map((p, i) => Math.min(parts.length, p.after ?? Math.max(1, Math.round(((i + 1) * parts.length) / (pics.length + 1)))));
+const nextFigure = FIGURES.find((f) => f.id === next.id) ?? { kivora: { src: kivoraFigure, line: '' }, cepalco: { src: cepalcoFigure, line: '' } }[next.id];
 ---
 
 <Base title={`${d.title} · Niño Redoble`} description={d.summary}>
   <SiteHeader />
   <main id="main">
     <article style={`--kc: var(--kind-${d.kind})`}>
-      <header class="wrap head">
-        <h1 class="display title reveal">{d.title.toUpperCase()}</h1>
-        <p class="lede reveal" style="--d:.08s">{d.summary}</p>
-      </header>
-
       {
-        d.cover && (
-          <figure class="wrap cover reveal">
-            <Picture src={d.cover.src} alt={d.cover.alt} widths={[640, 1100, 1600, 2200]} sizes="(max-width: 1280px) 100vw, 1280px" formats={['avif', 'webp']} fallbackFormat="jpg" width={2200} loading="eager" fetchpriority="high" />
-          </figure>
+        scene ? (
+          <header class:list={['open', { long: d.title.length > 14 }]}>
+            <h1 class="display title wrap">{d.title.toUpperCase()}</h1>
+            <div class="ground">
+              <picture class="skyline" aria-hidden="true">
+                <source media="(max-width: 700px)" srcset="/img/paper/skyline-s.svg" />
+                <img src="/img/paper/skyline.svg" alt="" width="1600" height="240" />
+              </picture>
+              <div class="wrap spread">
+                <div class="say">
+                  <p class="lede">{d.summary}</p>
+                  {(d.links || d.live || d.repo) && (
+                    <div class="actions">
+                      {d.links?.map((l) => <a class:list={[l.primary ? 'btn solid' : 'quiet']} href={l.href}>{l.label} ↗</a>)}
+                      {d.live && <a class="btn solid" href={d.live}>{index === 3 ? 'Open live' : `${entry.id === 'brownout' ? 'Play' : 'Open'} ${d.title}`} ↗</a>}
+                      {d.repo && <a class="quiet" href={d.repo}>Source ↗</a>}
+                    </div>
+                  )}
+                </div>
+                <PopUp id={entry.id} href={d.live} eager class="stage" />
+              </div>
+            </div>
+            <picture class="torn" aria-hidden="true">
+              <source media="(max-width: 700px)" srcset="/img/paper/torn-a-s.svg" />
+              <img src="/img/paper/torn-a.svg" alt="" width="1600" height="80" />
+            </picture>
+          </header>
+        ) : (
+          <>
+            <header class="wrap head">
+              <h1 class="display title">{d.title.toUpperCase()}</h1>
+              <p class="lede">{d.summary}</p>
+            </header>
+            {d.cover && (
+              <figure class="wrap cover">
+                <Picture src={d.cover.src} alt={d.cover.alt} widths={[640, 1100, 1600, 2200]} sizes="(max-width: 1280px) 100vw, 1280px" formats={['avif', 'webp']} fallbackFormat="jpg" width={2200} loading="eager" fetchpriority="high" />
+              </figure>
+            )}
+            <WeaveBand height={20} />
+          </>
         )
       }
-
-      <WeaveBand height={20} />
 
       <div class="wrap grid">
         <aside class="meta" aria-label="Project details">
@@ -86,7 +137,7 @@ const kindLabel = {
             }
           </dl>
           {
-            (d.links || d.live || d.repo) && (
+            !scene && (d.links || d.live || d.repo) && (
               <div class="actions">
                 {d.links?.map((l) => <a class:list={['btn', l.primary ? 'solid' : 'line']} href={l.href}>{l.label} ↗</a>)}
                 {d.live && <a class="btn solid" href={d.live}>Open live ↗</a>}
@@ -96,17 +147,30 @@ const kindLabel = {
           }
         </aside>
 
-        <div class="prose">
-          <Content />
-        </div>
+        {
+          scene ? (
+            <div class="story">
+              {parts.map((p, i) => (
+                <>
+                  <div class="prose" set:html={p} />
+                  {pics.map((pic, j) => slots[j] === i + 1 && <Print src={pic.src} alt={pic.alt} caption={pic.caption} odd={j % 2 === 1} />)}
+                </>
+              ))}
+            </div>
+          ) : (
+            <div class="prose">
+              <Content />
+            </div>
+          )
+        }
       </div>
 
       {
         d.screens && (
           <section class="screens" aria-label="App screens">
             <ul class="wrap">
-              {d.screens.map((sc, i) => (
-                <li class="reveal" style={`--d:${(i * 0.06).toFixed(2)}s`}>
+              {d.screens.map((sc) => (
+                <li>
                   <Picture src={sc.src} alt={sc.alt} widths={[320, 480, 720]} sizes="(max-width: 820px) 70vw, 300px" formats={['avif', 'webp']} fallbackFormat="jpg" width={720} />
                 </li>
               ))}
@@ -116,10 +180,10 @@ const kindLabel = {
       }
 
       {
-        d.shots && (
+        !scene && d.shots && (
           <section class="wrap shots" aria-label="Screens">
-            {d.shots.map((sh, i) => (
-              <figure class:list={['reveal', { wide: sh.wide }]} style={`--d:${(i * 0.06).toFixed(2)}s`}>
+            {d.shots.map((sh) => (
+              <figure class:list={[{ wide: sh.wide }]}>
                 <div class:list={[{ browser: sh.frame, plain: !sh.frame }]}>
                   {sh.frame && (
                     <div class="bar" aria-hidden="true">
@@ -137,7 +201,7 @@ const kindLabel = {
 
       {
         d.preview && (
-          <figure class="wrap preview reveal">
+          <figure class="wrap preview">
             <div class="browser">
               <div class="bar" aria-hidden="true">
                 <span class="dots"><i></i><i></i><i></i></span>
@@ -154,8 +218,16 @@ const kindLabel = {
 
       <nav class="wrap next" aria-label="Next case study">
         <a href={`/work/${next.id}/`}>
-          <span class="label">NEXT</span>
-          <span class="display name">{next.data.title.toUpperCase()} →</span>
+          <span class="to">
+            <span class="label">Next</span>
+            <span class="display name">{next.data.title.toUpperCase()} →</span>
+            {nextFigure?.line && <span class="line">{nextFigure.line}</span>}
+          </span>
+          {nextFigure && (
+            <span class="fig" aria-hidden="true">
+              <Picture src={nextFigure.src} alt="" widths={[Math.round(nextFigure.src.width / 2), nextFigure.src.width]} sizes="260px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" />
+            </span>
+          )}
         </a>
       </nav>
     </article>
@@ -164,6 +236,122 @@ const kindLabel = {
 </Base>
 
 <style>
+  /* First screen: the name against the sky, the scene and what it is on the land below. */
+  .open {
+    position: relative;
+    overflow-x: clip;
+  }
+  .open .title {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(8px, 1.4vw, 24px);
+    font-size: clamp(60px, 11vw, 172px);
+    text-wrap: balance;
+  }
+  .ground {
+    position: relative;
+    margin-top: clamp(-34px, -1.6vw, -8px);
+    background: linear-gradient(transparent min(12vw, 190px), #dedeb8 0);
+  }
+  .skyline img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+  .spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr);
+    gap: clamp(20px, 3.4vw, 56px);
+    align-items: center;
+    padding-top: clamp(10px, 2vw, 34px);
+  }
+  .open :global(.stage) {
+    --out: clamp(0px, 5.4vw, 104px);
+    width: calc(100% + var(--out));
+  }
+  /* A long name runs over the scene: the scene moves down to clear it. */
+  .open.long .spread {
+    padding-top: clamp(10px, 7vw, 116px);
+  }
+  .say {
+    display: grid;
+    gap: 22px;
+    /* starts below the skyline */
+    padding-top: clamp(90px, 10vw, 170px);
+  }
+  .say .lede {
+    margin: 0;
+    font-weight: 500;
+  }
+  .say .actions {
+    align-items: center;
+    gap: 6px 22px;
+    margin: 0;
+  }
+  .say .btn {
+    min-height: 52px;
+    padding: 0 26px;
+    font-size: 18px;
+  }
+  .quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration-color: var(--rosewood);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .quiet:hover {
+    color: var(--rosewood);
+  }
+  .torn {
+    display: block;
+    margin-top: -1px;
+  }
+  .torn img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .story {
+    min-width: 0;
+    max-width: 860px;
+  }
+  .story .prose + .prose :global(h2:first-child),
+  .story :global(.print) + .prose :global(h2:first-child) {
+    margin-top: 1.3em;
+  }
+  @media (max-width: 700px) {
+    /* the phone skyline is taller */
+    .ground {
+      background: linear-gradient(transparent 24vw, #dedeb8 0);
+    }
+  }
+  @media (max-width: 820px) {
+    .spread {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding-top: 11vw;
+    }
+    .open.long .spread {
+      padding-top: 15vw;
+    }
+    .say {
+      order: 2;
+      padding-top: 0;
+    }
+    .open :global(.stage) {
+      width: calc(100% + var(--gutter) * 1.7);
+      margin-inline: calc(var(--gutter) * -0.85);
+    }
+  }
+
   .head {
     padding-block: clamp(32px, 6vw, 88px) clamp(28px, 4vw, 56px);
   }
@@ -211,7 +399,7 @@ const kindLabel = {
   }
   .org {
     display: inline-block;
-    padding: 4px 0;
+    padding: 9px 0;
   }
   .org :global(img) {
     display: block;
@@ -337,11 +525,9 @@ const kindLabel = {
     border-top: 1px solid var(--line);
   }
   dt {
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   dd {
     margin: 0;
@@ -463,28 +649,53 @@ const kindLabel = {
   }
   .next a {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 20px;
-    border-top: 3px solid var(--kc);
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 56px);
+    background: #d5dab4;
+    border-radius: 3px;
     color: var(--rosewood);
     text-decoration: none;
+    box-shadow:
+      0 1px 2px rgb(62 44 32 / 0.24),
+      0 10px 22px rgb(62 44 32 / 0.16);
+  }
+  .to {
+    display: grid;
+    gap: 6px;
   }
   .next .label {
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    color: var(--ink);
   }
   .next .name {
-    font-size: clamp(40px, 7vw, 96px);
+    font-size: clamp(40px, 6.4vw, 92px);
     line-height: 0.9;
-    transition:
-      color 0.2s,
-      transform 0.3s var(--ease-out);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .next .line {
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .next .fig {
+    flex: none;
+    transition: transform 0.45s var(--ease-out);
+    transform-origin: 50% 100%;
+  }
+  .next .fig :global(img) {
+    display: block;
+    width: auto;
+    height: clamp(120px, 15vw, 210px);
+    /* it stands up out of the card */
+    margin-top: clamp(-60px, -4vw, -24px);
   }
   .next a:hover .name {
-    color: var(--river-ink);
     transform: translateX(8px);
+  }
+  .next a:hover .fig {
+    transform: translateY(-6px) rotate(2.5deg);
   }
 
   @media (max-width: 900px) {

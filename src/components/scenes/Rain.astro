@@ -1,0 +1,60 @@
+---
+// The river basin as the block of land it is in the project. The tab lets one drop of rain
+// run down the river from Mt. Kalatungan to the city.
+import Cut from './Cut.astro';
+import land from '../../assets/scenes/rain/land.webp';
+const { eager } = Astro.props;
+// Traced from the drawing itself (the blue line), summit to sea, in % of the picture.
+const path = [[55.7, 2.8], [49.6, 11.4], [53.1, 19.9], [61.8, 27.4], [69.6, 33.1], [71.5, 42.7], [68, 51.2], [60.9, 55.8], [52.2, 61.2], [44.4, 66.5], [35.7, 72.5], [28, 76.8], [19.3, 81.8], [11.6, 87.1], [2.9, 86]];
+const frames = path.map(([x, y], i) => `${((i / (path.length - 1)) * 100).toFixed(1)}%{left:${x}%;top:${y}%}`).join('');
+---
+
+<div class="back"></div>
+<div class="floor"></div>
+<Cut src={land} x={48} w={58} z={12} i={1} class="w-land" {eager}>
+  <i class="w-drop"></i>
+</Cut>
+<div class="cut w-flag" style="--x:76;--w:21;--z:14;--up:44;--i:3">
+  <div class="p">Mt. Kalatungan</div>
+</div>
+<div class="cut w-flag" style="--x:21;--w:21;--z:23;--i:4">
+  <div class="p">Cagayan de Oro</div>
+  <i class="sh"></i>
+</div>
+<Fragment set:html={`<style>@keyframes w-run{${frames}}</style>`} />
+
+<style is:global>
+  .popup-cagayan-basin-corridor .back {
+    background: #f5683a;
+  }
+  .popup-cagayan-basin-corridor .floor {
+    background: #e2562a;
+  }
+  .popup-cagayan-basin-corridor .w-drop {
+    position: absolute;
+    left: 55.7%;
+    top: 2.8%;
+    width: 3cqw;
+    height: 3cqw;
+    margin: -1.5cqw 0 0 -1.5cqw;
+    border-radius: 50%;
+    background: #1f3be4;
+    border: 0.45cqw solid #fdf6eb;
+    box-shadow: 0.2cqw 0.5cqw 0.8cqw rgb(20 16 40 / 0.45);
+  }
+  .popup-cagayan-basin-corridor[data-step='1'] .w-drop {
+    left: 2.9%;
+    top: 86%;
+    animation: w-run 4.2s cubic-bezier(0.4, 0, 0.5, 1);
+  }
+  .popup-cagayan-basin-corridor .w-flag .p {
+    padding: 1.1cqw 0.6cqw;
+    background: #1c1338;
+    color: #fff;
+    font: 700 2.35cqw/1 var(--font-body);
+    text-align: center;
+    white-space: nowrap;
+    border: 0.5cqw solid #fdf6eb;
+    box-shadow: 0.3cqw 0.6cqw 1cqw rgb(40 14 4 / 0.35);
+  }
+</style>

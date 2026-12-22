@@ -16,10 +16,12 @@ cover:
 thumb: ../../assets/work/basin/opening.jpg
 shots:
   - src: ../../assets/work/basin/sendong.jpg
+    after: 2
     alt: "The same land at night. Every river is swollen and pale blue, meeting at Cagayan de Oro, with the clock at 12:50 am on December 17, 2011."
     caption: A model of the night of Sendong, at the moment the river peaks.
     wide: true
   - src: ../../assets/work/basin/remember.jpg
+    after: 4
     alt: "A dark page titled Remember Sendong, with a field of 1,268 small lights and 181 empty rings."
     caption: One light for each person who died. The empty rings are people who were still missing.
     wide: true

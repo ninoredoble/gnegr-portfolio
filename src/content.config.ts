@@ -45,6 +45,8 @@ const work = defineCollection({
             caption: z.string(),
             /** Browser chrome around it (screenshots), or plain (slides, posters, boards). */
             frame: z.boolean().default(true),
+            /** Put it in the story after this section (1 is the first). */
+            after: z.number().int().min(1).optional(),
             /** Span the full width instead of half. */
             wide: z.boolean().default(false),
           }),
