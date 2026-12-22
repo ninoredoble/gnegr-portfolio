@@ -8,7 +8,7 @@ import WeaveBand from '../components/WeaveBand.astro';
 
 const lab = (await getCollection('work'))
   .filter((w) => !w.data.featured && ['study', 'systems'].includes(w.data.kind))
-  .sort((a, b) => Number(!!b.data.live) - Number(!!a.data.live) || a.data.title.localeCompare(b.data.title));
+  .sort((a, b) => Number(b.data.page) - Number(a.data.page) || Number(!!b.data.live) - Number(!!a.data.live) || a.data.title.localeCompare(b.data.title));
 const rendered = await Promise.all(lab.map(async (w) => ({ w, Content: (await render(w)).Content })));
 ---
 
