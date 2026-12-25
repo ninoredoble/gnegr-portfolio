@@ -12,7 +12,7 @@ const work = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string(),
-      kind: z.enum(['product', 'process', 'production', 'systems', 'study']),
+      kind: z.enum(['product', 'process', 'internship', 'systems', 'study']),
       featured: z.number().int().min(1).max(5).optional(),
       /** A Lab entry that still gets its own case study page. */
       page: z.boolean().default(false),

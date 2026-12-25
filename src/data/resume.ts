@@ -55,7 +55,7 @@ export const RESUME = {
     { label: 'linkedin.com/in/g-redoble', href: 'https://linkedin.com/in/g-redoble' },
   ] satisfies ContactLink[],
   summary:
-    'I design and build web and mobile apps, from first sketch to release. I co-founded MixCortex and build Kivora, a restaurant menu app live on the App Store. Before that, I helped build the ticketing system for the city’s electric utility. BS Information Technology, Magna Cum Laude.',
+    'I design and build web and mobile apps, from first sketch to release. I co-founded MixCortex and build Kivora, a restaurant menu app live on the App Store. As an intern at the city’s electric utility, I helped build a ticketing system. BS Information Technology, Magna Cum Laude.',
   experience: [
     {
       title: 'Co-founder · Product Designer, Developer & QA',
@@ -85,11 +85,11 @@ export const RESUME = {
       stack: 'Python, FastAPI, SQLAlchemy, PostgreSQL, React, pandas, Docker, Nginx',
       link: '/work/cepalco/',
       bullets: [
-        'Co-built the utility’s production ticketing system with a team: customers report outages online; staff route and track them.',
+        'Co-built a ticketing system with a team: customers can report outages online; staff can route and track them.',
         'Fixed urgent alert emails that never sent, outage tickets that went to the wrong team, and a login that let in unapproved users.',
         'Wrote ticket-routing rules that handle Cebuano spellings (kuryente/koryente), show the matched words and let staff override them.',
         'Moved ticket filtering from the browser, which loaded 1,000 records each time, to PostgreSQL, with cursor pagination and 8 indexes.',
-        'Built FuelTrack, a dashboard that turns Excel fuel records into spend by department and exports the utility’s official monthly report.',
+        'Built FuelTrack, a dashboard that turns Excel fuel records into spend by department and exports the utility’s monthly report format.',
       ],
     },
   ] satisfies Role[],

@@ -34,7 +34,7 @@
   /* Each kind of work gets its own colour (numbers, tags, case headers). */
   --kind-product: var(--sakura);
   --kind-process: var(--sage-ink);
-  --kind-production: var(--river-mid);
+  --kind-internship: var(--river-mid);
   --kind-systems: var(--wood);
   --kind-study: var(--olive);
 

@@ -5,7 +5,7 @@ This site is Niño Redoble's public portfolio and the single source for his resu
 ## Language
 
 **Selected Work**:
-The few pieces featured on the home page: products and production systems real people use, plus at most one **Flagship Study**.
+The few pieces featured on the home page: **Products** and **Internship Work**, plus at most one **Flagship Study**.
 _Avoid_: Featured projects, showcase, portfolio items
 
 **Study**:
@@ -22,8 +22,16 @@ _Avoid_: Sandbox, experiments, archive
 **Product**:
 Software built to be used directly by customers or students, such as Kivora or BuyNaBay.
 
-**Production System**:
-Internal or operational software deployed for an organization's staff or customers, such as the CEPALCO systems.
+**Internship Work**:
+Software built for an organization during an internship, such as the CEPALCO systems. Described by what was built, never by who uses it, unless it is confirmed **In Use**.
+_Avoid_: Production system, deployed system
+
+**Installed**:
+Set up on the organization's own server. Says nothing about whether anyone uses it.
+_Avoid_: Deployed, in production, live
+
+**In Use**:
+Confirmed by someone at the organization that customers or staff rely on it. Only then may the site or resume say so.
 
 **Process Page**:
 A supporting page explaining how Niño works (`How I ship`), linked from **Selected Work** case studies rather than occupying a **Selected Work** slot.
